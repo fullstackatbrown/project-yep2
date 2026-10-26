@@ -12,6 +12,17 @@
   --font-mono: var(--font-geist-mono);
 }
 
+@theme {
+  --color-yep-navy: #0b1a55;       /* JOIN TODAY button, headings */
+  --color-yep-navy-700: #1f2a68;   /* button hover */
+  --color-yep-ink: #111111;        /* body text */
+  --color-yep-yellow: #f5e94a;     /* bright logo yellow */
+  --color-yep-yellow-300: #f8e48a; /* header + footer gradient yellow, SEND button */
+  --color-yep-yellow-100: #fbf3c9; /* hover tints */
+  --color-yep-cream: #fcf4c8;      /* mobile menu background */
+  --color-yep-gold: #f2d65a;       /* SEND hover */
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;

@@ -23,20 +23,7 @@ const heroImage = ""; // e.g. "/hero.jpg" from /public
 
 export default function Home() {
   return (
-    <main>
-      <nav className="flex items-center justify-between border-b px-8 py-4">
-        <Link href="/" className="font-bold">
-          YEP@Brown
-        </Link>
-
-        <div className="flex gap-6">
-          <Link href="/marketplace">Student Business Marketplace</Link>
-          <Link href="/applications">Applications + FAQs</Link>
-          <Link href="/team">Team</Link>
-          <Link href="/media">Media / Gallery</Link>
-        </div>
-      </nav>
-
+    <div>
       {/* Hero */}
       <section className="relative flex min-h-[80vh] items-end overflow-hidden bg-neutral-100">
         {heroImage && (
@@ -148,6 +135,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }
