@@ -35,12 +35,14 @@ export default function Home() {
 				TODO: Who We Are section
 			*/}
 			<section>
-				<div className="flex flex-row items-start bg-white justify-center items-center px-16">
-					<div className="basis-1/5 align-center">
-						<h1 className="text-3xl text-black">Who We Are</h1>
-						<button className="bg-[#FAE768] text-black text-xl rounded">
-							Learn More
-						</button>
+				<div className="flex flex-row items-start bg-white justify-center px-16">
+					<div className="flex basis-1/5 justify-center items-center">
+						<div className="flex flex-col items-center w-max">
+							<h1 className="text-3xl text-black w-full text-center">Who We Are</h1>
+							<button className="bg-[#FAE768] text-black text-xl rounded w-full">
+								Learn More
+							</button>
+						</div>
 					</div>
 					<div className="basis-4/5">
 						<p className="bg-[#FFFFFF] text-black text-6xl">Lorem ipsum dolor sit amet consectetur adipiscing elit atque. Voluptas corrupti fuga eiusmod nostrud eiusmod id cillum qui deserunt fugiat occaecat assumenda.</p>
