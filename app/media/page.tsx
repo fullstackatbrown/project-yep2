@@ -1,9 +1,10 @@
-export default function Media() {
-  return (
-    <main className="p-8">
-      <h1 className="text-4xl font-bold">
-        Media / Gallery
-      </h1>
-    </main>
-  );
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Media / Gallery | YEP!" };
+
+export default function Page() {
+  return <div> { 
+    /* TODO: Media */
+  }</div>
+
 }

@@ -1,9 +1,11 @@
-export default function Applications() {
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Applications + FAQs | YEP!" };
+
+export default function Page() {
   return (
-    <main className="p-8">
-      <h1 className="text-4xl font-bold">
-        Applications + FAQs
-      </h1>
-    </main>
+    <div>
+      {/* TODO: Applications + FAQs */}
+    </div>
   );
 }
