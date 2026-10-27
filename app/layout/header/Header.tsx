@@ -66,12 +66,12 @@ export default function Header() {
         Skip to content
       </a>
 
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 md:h-28 md:px-12">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 md:h-25 md:px-12">
         <Logo />
 
         {/* Desktop nav */}
         <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex items-center gap-10 lg:gap-14">
+          <ul className="flex items-center gap-6 lg:gap-10">
             {PRIMARY_NAV.map((link) => (
               <li key={link.href}>
                 <DesktopLink link={link} active={isActive(pathname, link.href)} />
@@ -83,7 +83,7 @@ export default function Header() {
         <div className="flex items-center gap-3">
           <Link
             href={JOIN_CTA.href}
-            className="hidden rounded-lg bg-yep-navy px-6 py-2 text-sm font-medium uppercase tracking-wide text-white transition hover:-translate-y-0.5 hover:bg-yep-navy-700 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yep-navy sm:inline-block"
+            className="hidden whitespace-nowrap rounded-lg bg-yep-navy px-5 py-2 text-sm font-medium uppercase tracking-wide text-white transition hover:-translate-y-0.5 hover:bg-yep-navy-700 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yep-navy sm:inline-block"
           >
             {JOIN_CTA.label}
           </Link>
@@ -106,7 +106,7 @@ export default function Header() {
       <div
         id={menuId}
         hidden={!menuOpen}
-        className="absolute inset-x-0 top-full h-[calc(100dvh-5rem)] overflow-y-auto border-t border-yep-yellow-300 bg-yep-cream md:hidden"
+        className="absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto border-t border-yep-yellow-300 bg-yep-cream md:hidden"
       >
         <nav aria-label="Main mobile" className="px-4 py-6">
           <ul className="flex flex-col gap-1">
@@ -148,7 +148,7 @@ function DesktopLink({ link, active }: { link: NavLink; active: boolean }) {
     <Link
       href={link.href}
       aria-current={active ? "page" : undefined}
-      className={`group relative py-1 text-base transition-colors hover:text-yep-navy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yep-navy ${
+      className={`group relative whitespace-nowrap py-1 text-sm transition-colors lg:text-base hover:text-yep-navy focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yep-navy ${
         active ? "font-semibold text-yep-navy" : "text-yep-ink"
       }`}
     >

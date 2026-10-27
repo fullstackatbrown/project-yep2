@@ -1,9 +1,11 @@
-export default function Team() {
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Meet the Team | YEP!" };
+
+export default function Page() {
   return (
-    <main className="p-8">
-      <h1 className="text-4xl font-bold">
-        Team
-      </h1>
-    </main>
+    <div>
+      {/* TODO: Meet the Team */}
+    </div>
   );
 }

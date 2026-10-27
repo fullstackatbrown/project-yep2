@@ -15,7 +15,7 @@ export default function Logo({ size = "md", className = "" }: LogoProps) {
         src={logo}
         alt=""
         priority={size === "md"}
-        className={size === "md" ? "h-12 w-auto md:h-16" : "h-7 w-auto"}
+        className={size === "md" ? "h-12 w-auto md:h-13" : "h-7 w-auto"}
       />
     </Link>
   );
