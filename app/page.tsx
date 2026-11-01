@@ -152,7 +152,9 @@ export default function Home() {
         </h2>
 
         <div className="[mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-          {/* Two identical copies; sliding by -50% lands copy 2 exactly where copy 1 began, so the loop is seamless. */}
+          {/* Two identical copies of the logos sliding by -50% lands copy 2 exactly where copy 1 began
+              A css animation can't be inifinite as it will jump back to the beginning,
+              so the loop repeated on 2 copies. */}
           <div className="flex w-max animate-marquee motion-reduce:animate-none">
             {[false, true].map((isCopy) => (
               <ul
@@ -171,7 +173,7 @@ export default function Home() {
                         // multiply blends white logo backgrounds into the yellow glow
                         className="h-full w-auto object-contain mix-blend-multiply"
                       />
-                    ) : (
+                    ) : ( // if no logo, show the name as text instead
                       <span className="whitespace-nowrap text-2xl font-semibold text-yep-navy md:text-4xl">
                         {uni.name}
                       </span>
