@@ -18,49 +18,64 @@ export default function Page() {
         </h1>
         <p className="mt-4">Lorem ipsum dolor sit amet, consectetur.</p>
       </section>
-      <section>
+      <section
+        aria-labelledby="marketplace-carousel"
+        className="mx-auto max-w-7xl px-4 py-12 text-center md:px-12"
+      >
         <div>
+          <button type="button">Left</button>
+
           <div>
-            <button>Left</button>
             <div
               className="mx-auto "
             >
-              <h2>Main Student Business</h2>
+              <h3>Main Student Business</h3>
               <p>One line description</p>
             </div>
-            <button>Right</button>
+            {/* more cards here */}
           </div>
-          <div>
-            2/5
-          </div>
+
+          <button type="button">Right</button>
         </div>
-        <div>
+        <div className="bg-linear-to-b from-white to-neutral-600 py-8 text-center">
+          <p className="">1 / 5</p>
+        </div>
+        <section
+          aria-labelledby="marketplace-founder"
+          className="mx-auto max-w-7xl px-4 py-12 text-center md:px-12"
+        >
           <div>
-            <h1>Founder Story</h1>
+            <h2>Founder Story</h2>
             <p>......</p>
           </div>
           <div>
             Image
           </div>
-        </div>
-        <div>
+        </section>
+        <section
+          aria-labelledby="marketplace-product"
+          className="mx-auto max-w-7xl px-4 py-12 text-center md:px-12"
+        >
           <div>
             Image
           </div>
           <div>
-            <h1>Product Name</h1>
+            <h2>Product Name</h2>
             <p>Description</p>
           </div>
-        </div>
-        <div>
+        </section>
+        <section
+          aria-labelledby="marketplace-purchase"
+          className="mx-auto max-w-7xl px-4 py-12 text-center md:px-12"
+        >
           <div>
-            <h1>Want to purchase</h1>
-            <a> link to item</a>
+            <h2>Want to purchase</h2>
+            <a href='youtube.com'> link to item</a>
           </div>
           <div>
             image
           </div>
-        </div>
+        </section>
       </section>
     </div>
   );
