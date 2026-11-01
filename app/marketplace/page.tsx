@@ -1,89 +1,16 @@
 import type { Metadata } from "next";
 import MarketplaceContent from "./MarketplaceContent";
-import type { MarketplaceBusiness } from "./marketplace-types";
-import type { MarketplaceImage } from "./marketplace-types";
+import { getMarketplaceBusinesses } from "./marketplace-data";
 
 export const metadata: Metadata = { title: "Student Business Marketplace | YEP!" };
-
-// founder images
-const demoFounderImages: MarketplaceImage[] = [
-  {
-    url: "https://youtube.com",
-    alt: "founder-image-1"
-  },
-  {
-    url: "https://youtube.com",
-    alt: "founder-image-2"
-  },
-  {
-    url: "https://youtube.com",
-    alt: "founder-image-3"
-  },
-]
-
-// product images
-const demoProductImages: MarketplaceImage[] = [
-  {
-    url: "https://youtube.com",
-    alt: "product-image-1"
-  },
-  {
-    url: "https://youtube.com",
-    alt: "product-image-2"
-  },
-  {
-    url: "https://youtube.com",
-    alt: "product-image-3"
-  },
-]
-
-// businesses
-const demoBusinesses: MarketplaceBusiness[] = [
-  {
-    id: "1",
-    slug: "slug",
-    name: "business-name",
-    shortDescription: "description",
-    founderName: "founder-name", // is this one necessary
-    founderStory: "founder-story",
-    founderImage: null,
-    productName: "product-name",
-    productDescription: "product-description",
-    productImage: null,
-    purchaseUrl: "https://youtube.com"
-  },
-  {
-    id: "2",
-    slug: "slug",
-    name: "business-name",
-    shortDescription: "description",
-    founderName: "founder-name",
-    founderStory: "founder-story",
-    founderImage: null,
-    productName: "product-name",
-    productDescription: "product-description",
-    productImage: null,
-    purchaseUrl: "https://youtube.com"
-  },
-  {
-    id: "3",
-    slug: "slug",
-    name: "business-name",
-    shortDescription: "description",
-    founderName: "founder-name", 
-    founderStory: "founder-story",
-    founderImage: null,
-    productName: "product-name",
-    productDescription: "product-description",
-    productImage: null,
-    purchaseUrl: "https://youtube.com"
-  }
-];
 
 /**
  * Page title + description, plus our marketplace content component.
  */
-export default function Page() {
+export default async function Page() {
+  // get all business data from from cosmic, instead of writing them out in code 
+  const businesses = await getMarketplaceBusinesses();
+
   return (
     <div className="bg-white text-yep-ink">
       <section
@@ -100,7 +27,7 @@ export default function Page() {
           Lorem ipsum dolor sit amet, consectetur.
         </p>
       </section>
-      <MarketplaceContent businesses={demoBusinesses} />
+      <MarketplaceContent businesses={businesses} />
     </div>
   );
 }
