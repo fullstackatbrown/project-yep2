@@ -80,6 +80,9 @@ const demoBusinesses: MarketplaceBusiness[] = [
   }
 ];
 
+/**
+ * Page title + description, plus our marketplace content component.
+ */
 export default function Page() {
   return (
     <div className="bg-white text-yep-ink">

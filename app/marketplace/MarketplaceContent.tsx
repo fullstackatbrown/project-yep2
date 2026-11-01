@@ -12,6 +12,11 @@ type BusinessCardProps = {
   selected: boolean;
 };
 
+/**
+ * Each business card is governed by the html and css of this object. cardStyle and titleStyle may be updated as fitting. Since at selected card has special properties, we need to pass that in as a prop.
+ * @param param0 whether or not it is selected, and the business information tied to the marketplace-business object
+ * @returns 
+ */
 function BusinessCard({ business, selected }: BusinessCardProps) {
   const cardStyle = selected
     ? "border-yep-yellow-300 bg-yep-yellow-100"
@@ -37,6 +42,11 @@ function BusinessCard({ business, selected }: BusinessCardProps) {
   );
 }
 
+/**
+ * Everything that dynamically updates when the carousel buttons are interacted with; i.e. product name and description, founder section, product section, and purchase link. Uses cosmic to be able to change dynamic values including images, text and links. Receives all businesses from the cosmic marketplace-data.ts connection
+ * @param param0 all the businesses
+ * @returns 
+ */
 export default function MarketplaceContent({ businesses }: Props) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const count = businesses.length;
@@ -45,6 +55,7 @@ export default function MarketplaceContent({ businesses }: Props) {
     return <p>No businesses are available yet. Check back soon.</p>;
   }
 
+  // we need three businesses to show
   const selectedBusiness = businesses[selectedIndex];
   const previousIndex = (selectedIndex - 1 + count) % count;
   const nextIndex = (selectedIndex + 1) % count;
