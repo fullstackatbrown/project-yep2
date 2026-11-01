@@ -11,8 +11,9 @@ type CosmicBusiness = {
   id: string;
   slug: string;
   title: string;
+  // use actual key names on cosmic
   metadata: {
-    short_description: string;
+    business_description: string;
     founder_name: string;
     founder_story: string;
     founder_image?: CosmicImage | null;
@@ -53,7 +54,7 @@ export async function getMarketplaceBusinesses(): Promise<MarketplaceBusiness[]>
       id: object.id,
       slug: object.slug,
       name: object.title,
-      shortDescription: metadata.short_description,
+      shortDescription: metadata.business_description,
       founderName: metadata.founder_name,
       founderStory: metadata.founder_story,
       founderImage: mapImage(
