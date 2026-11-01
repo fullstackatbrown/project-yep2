@@ -1,8 +1,41 @@
 import type { Metadata } from "next";
 import MarketplaceContent from "./MarketplaceContent";
 import type { MarketplaceBusiness } from "./marketplace-types";
+import type { MarketplaceImage } from "./marketplace-types";
 
 export const metadata: Metadata = { title: "Student Business Marketplace | YEP!" };
+
+// founder images
+const demoFounderImages: MarketplaceImage[] = [
+  {
+    url: "youtube.com",
+    alt: "founder-image-1"
+  },
+  {
+    url: "youtube.com",
+    alt: "founder-image-2"
+  },
+  {
+    url: "youtube.com",
+    alt: "founder-image-3"
+  },
+]
+
+// product images
+const demoProductImages: MarketplaceImage[] = [
+  {
+    url: "youtube.com",
+    alt: "product-image-1"
+  },
+  {
+    url: "youtube.com",
+    alt: "product-image-2"
+  },
+  {
+    url: "youtube.com",
+    alt: "product-image-3"
+  },
+]
 
 // businesses
 const demoBusinesses: MarketplaceBusiness[] = [
@@ -13,10 +46,10 @@ const demoBusinesses: MarketplaceBusiness[] = [
     shortDescription: "description",
     founderName: "founder-name", // is this one necessary
     founderStory: "founder-story",
-    founderImage: null,
+    founderImage: demoFounderImages[0],
     productName: "product-name",
     productDescription: "product-description",
-    productImage: null,
+    productImage: demoProductImages[0],
     purchaseUrl: "youtube.com"
   },
   {
@@ -26,10 +59,10 @@ const demoBusinesses: MarketplaceBusiness[] = [
     shortDescription: "description",
     founderName: "founder-name",
     founderStory: "founder-story",
-    founderImage: null,
+    founderImage: demoFounderImages[1],
     productName: "product-name",
     productDescription: "product-description",
-    productImage: null,
+    productImage: demoProductImages[1],
     purchaseUrl: "youtube.com"
   },
   {
@@ -39,10 +72,10 @@ const demoBusinesses: MarketplaceBusiness[] = [
     shortDescription: "description",
     founderName: "founder-name", 
     founderStory: "founder-story",
-    founderImage: null,
+    founderImage: demoFounderImages[2],
     productName: "product-name",
     productDescription: "product-description",
-    productImage: null,
+    productImage: demoProductImages[2],
     purchaseUrl: "youtube.com"
   }
 ];

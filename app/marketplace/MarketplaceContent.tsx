@@ -120,14 +120,14 @@ export default function MarketplaceContent({ businesses }: Props) {
               id="marketplace-founder"
               className="text-3xl font-bold tracking-tight md:text-4xl"
             >
-              Founder Story
+              {selectedBusiness.founderName} Story
             </h2>
             <p className="mt-6 max-w-prose leading-relaxed text-yep-ink">
-              Founder description.
+              {selectedBusiness.founderStory}
             </p>
           </div>
           <div className="mx-auto flex aspect-square w-full max-w-xs items-center justify-center rounded-full bg-neutral-100 text-sm text-neutral-500 md:max-w-sm">
-            Founder image
+            {selectedBusiness.founderImage}
           </div>
         </div>
       </section>
@@ -138,17 +138,17 @@ export default function MarketplaceContent({ businesses }: Props) {
       >
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:gap-16 md:px-12 md:py-20">
           <div className="mx-auto flex aspect-square w-full max-w-sm items-center justify-center rounded-2xl bg-neutral-200 text-sm text-neutral-500">
-            Product image
+            {selectedBusiness.productImage}
           </div>
           <div>
             <h2
               id="marketplace-product"
               className="text-3xl font-bold tracking-tight md:text-4xl"
             >
-              Product Name
+              {selectedBusiness.productName}
             </h2>
             <p className="mt-6 max-w-prose whitespace-pre-line leading-relaxed">
-              Description
+              {selectedBusiness.productDescription}
             </p>
           </div>
         </div>
@@ -167,10 +167,10 @@ export default function MarketplaceContent({ businesses }: Props) {
               Want to purchase?
             </h2>
             <a
-              href="https://youtube.com"
+              href={selectedBusiness.purchaseUrl}
               className="mt-6 inline-flex min-h-11 items-center justify-center rounded-2xl bg-yep-yellow px-8 py-3 text-xl font-bold text-yep-navy underline underline-offset-4 transition-colors hover:bg-yep-gold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none md:text-2xl"
             >
-              Link to item
+              Click here.
             </a>
           </div>
           <div className="flex aspect-[4/3] w-full max-w-60 items-center justify-center rounded-2xl bg-neutral-100 text-sm text-neutral-500 md:justify-self-end">
