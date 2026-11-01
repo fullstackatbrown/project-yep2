@@ -6,6 +6,36 @@ type Props = {
   businesses: MarketplaceBusiness[];
 };
 
+type BusinessCardProps = {
+  business: MarketplaceBusiness;
+  selected: boolean;
+};
+
+function BusinessCard({ business, selected }: BusinessCardProps) {
+  const cardStyle = selected
+    ? "border-yep-yellow-300 bg-yep-yellow-100"
+    : "border-transparent bg-yep-yellow-100/60";
+
+  const titleStyle = selected
+    ? "underline decoration-2 underline-offset-4"
+    : "";
+
+  return (
+    <div
+      className={`flex aspect-square min-h-72 w-full min-w-0 flex-col items-center rounded-2xl border-2 px-3 py-6 sm:px-6 md:px-8 md:py-8 ${cardStyle}`}
+    >
+      <h3
+        className={`max-w-[12ch] text-xl font-bold leading-tight sm:text-2xl md:text-3xl ${titleStyle}`}
+      >
+        {business.name}
+      </h3>
+      <p className="mt-6 max-w-[24ch] leading-snug md:mt-10">
+        {business.shortDescription}
+      </p>
+    </div>
+  );
+}
+
 export default function MarketplaceContent({ businesses }: Props) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const count = businesses.length;
@@ -15,6 +45,8 @@ export default function MarketplaceContent({ businesses }: Props) {
   }
 
   const selectedBusiness = businesses[selectedIndex];
+  const previousIndex = (selectedIndex - 1 + count) % count;
+  const nextIndex = (selectedIndex + 1) % count;
 
   // when the left or right button is clicked
   function move(direction: -1 | 1) {
@@ -25,56 +57,127 @@ export default function MarketplaceContent({ businesses }: Props) {
 
   return (
     <div>
-      <button
-        type="button"
-        aria-label="Previous business"
-        onClick={() => move(-1)}
-        className="group absolute left-1 top-1/2 z-10 flex h-16 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yep-navy md:left-6"
+      <section
+        aria-labelledby="marketplace-carousel"
+        className="text-center"
       >
-        <span className="flex h-16 w-6 items-center justify-center rounded-lg bg-yep-navy transition-colors group-hover:bg-yep-navy-700 motion-reduce:transition-none">
-          <svg width="12" height="20" viewBox="0 0 12 20" fill="currentColor" aria-hidden="true">
-            <path d="M9 2 2 10 9 18Z" />
-          </svg>
-        </span>
-      </button>
+        <h2 id="marketplace-carousel" className="sr-only">
+          Explore student businesses
+        </h2>
 
-      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-start gap-3 md:gap-8">
-        <div className="mt-3 min-w-0 overflow-hidden md:mt-4">
-          <div className="flex aspect-square min-h-72 w-[200%] -translate-x-1/2 flex-col items-center rounded-2xl bg-yep-yellow-100/60 px-3 py-6 sm:px-6 md:py-8">
-            <h3 className="max-w-[12ch] text-xl font-bold leading-tight sm:text-2xl md:text-3xl">Student Business A</h3>
-            <p className="mt-6 max-w-[24ch] leading-snug md:mt-10">Business description</p>
+        <div className="relative mx-auto mb-10 max-w-7xl px-6 md:mb-12 md:px-12">
+
+          <button
+            type="button"
+            aria-label="Previous business"
+            onClick={() => move(-1)}
+            className="group absolute left-1 top-1/2 z-10 flex h-16 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yep-navy md:left-6"
+          >
+            <span className="flex h-16 w-6 items-center justify-center rounded-lg bg-yep-navy transition-colors group-hover:bg-yep-navy-700 motion-reduce:transition-none">
+              <svg width="12" height="20" viewBox="0 0 12 20" fill="currentColor" aria-hidden="true">
+                <path d="M9 2 2 10 9 18Z" />
+              </svg>
+            </span>
+          </button>
+
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-start gap-3 md:gap-8">
+            <div className="mt-3 min-w-0 overflow-hidden md:mt-4">
+              <div className="w-[200%] -translate-x-1/2">
+                <BusinessCard business={businesses[previousIndex]} selected={false} />
+              </div>
+            </div>
+            <BusinessCard business={selectedBusiness} selected={true} />
+            <div className="mt-3 min-w-0 overflow-hidden md:mt-4">
+              <div className="w-[200%]">
+                <BusinessCard business={businesses[nextIndex]} selected={false} />
+              </div>
+            </div>
           </div>
+
+          <button
+            type="button"
+            aria-label="Next business"
+            onClick={() => move(1)}
+            className="group absolute right-1 top-1/2 z-10 flex h-16 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yep-navy md:right-6"
+          >
+            <span className="flex h-16 w-6 items-center justify-center rounded-lg bg-yep-navy transition-colors group-hover:bg-yep-navy-700 motion-reduce:transition-none">
+              <svg width="12" height="20" viewBox="0 0 12 20" fill="currentColor" aria-hidden="true">
+                <path d="M3 2 10 10 3 18Z" />
+              </svg>
+            </span>
+          </button>
         </div>
-        <div className="flex aspect-square min-h-72 w-full min-w-0 flex-col items-center rounded-2xl border-2 border-yep-yellow-300 bg-yep-yellow-100 px-3 py-6 sm:px-6 md:px-8 md:py-8">
-          <h3 className="max-w-[12ch] text-xl font-bold leading-tight underline decoration-2 underline-offset-4 sm:text-2xl md:text-3xl">
-            {selectedBusiness.name}
-          </h3>
-          <p className="mt-6 max-w-[24ch] leading-snug md:mt-10">
-            {selectedBusiness.shortDescription}
-          </p>
-        </div>
-        <div className="mt-3 min-w-0 overflow-hidden md:mt-4">
-          <div className="flex aspect-square min-h-72 w-[200%] flex-col items-center rounded-2xl bg-yep-yellow-100/60 px-3 py-6 sm:px-6 md:py-8">
-            <h3 className="max-w-[12ch] text-xl font-bold leading-tight sm:text-2xl md:text-3xl">Student Business B</h3>
-            <p className="mt-6 max-w-[24ch] leading-snug md:mt-10">Business description</p>
-          </div>
-        </div>
-      </div>
-      <button
-        type="button"
-        aria-label="Next business"
-        onClick={() => move(1)}
-        className="group absolute right-1 top-1/2 z-10 flex h-16 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yep-navy md:right-6"
-      >
-        <span className="flex h-16 w-6 items-center justify-center rounded-lg bg-yep-navy transition-colors group-hover:bg-yep-navy-700 motion-reduce:transition-none">
-          <svg width="12" height="20" viewBox="0 0 12 20" fill="currentColor" aria-hidden="true">
-            <path d="M3 2 10 10 3 18Z" />
-          </svg>
-        </span>
-      </button>
-      <div className="bg-linear-to-b from-white to-neutral-300 px-4 py-8 text-center md:py-10">
+
+        <div className="bg-linear-to-b from-white to-neutral-300 px-4 py-8 text-center md:py-10">
           <p className="text-sm font-semibold text-neutral-600">{selectedIndex + 1} / {count}</p>
         </div>
+      </section>
+    
+      <section aria-labelledby="marketplace-founder" className="bg-white">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:gap-16 md:px-12 md:py-20">
+          <div>
+            <h2
+              id="marketplace-founder"
+              className="text-3xl font-bold tracking-tight md:text-4xl"
+            >
+              Founder Story
+            </h2>
+            <p className="mt-6 max-w-prose leading-relaxed text-yep-ink">
+              Founder description.
+            </p>
+          </div>
+          <div className="mx-auto flex aspect-square w-full max-w-xs items-center justify-center rounded-full bg-neutral-100 text-sm text-neutral-500 md:max-w-sm">
+            Founder image
+          </div>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="marketplace-product"
+        className="bg-linear-to-br from-white to-yep-yellow md:bg-linear-to-r"
+      >
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:gap-16 md:px-12 md:py-20">
+          <div className="mx-auto flex aspect-square w-full max-w-sm items-center justify-center rounded-2xl bg-neutral-200 text-sm text-neutral-500">
+            Product image
+          </div>
+          <div>
+            <h2
+              id="marketplace-product"
+              className="text-3xl font-bold tracking-tight md:text-4xl"
+            >
+              Product Name
+            </h2>
+            <p className="mt-6 max-w-prose whitespace-pre-line leading-relaxed">
+              Description
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="marketplace-purchase"
+        className="mt-8 bg-yep-navy text-white md:mt-12"
+      >
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 md:grid-cols-[2fr_1fr] md:gap-16 md:px-12 md:py-12">
+          <div>
+            <h2
+              id="marketplace-purchase"
+              className="text-3xl font-bold tracking-tight md:text-4xl"
+            >
+              Want to purchase?
+            </h2>
+            <a
+              href="https://youtube.com"
+              className="mt-6 inline-flex min-h-11 items-center justify-center rounded-2xl bg-yep-yellow px-8 py-3 text-xl font-bold text-yep-navy underline underline-offset-4 transition-colors hover:bg-yep-gold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none md:text-2xl"
+            >
+              Link to item
+            </a>
+          </div>
+          <div className="flex aspect-[4/3] w-full max-w-60 items-center justify-center rounded-2xl bg-neutral-100 text-sm text-neutral-500 md:justify-self-end">
+            Product image
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
