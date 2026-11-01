@@ -1,6 +1,7 @@
 "use client";
 import {useState} from 'react';
 import type { MarketplaceBusiness } from "./marketplace-types";
+import Image from "next/image";
 
 type Props = {
   businesses: MarketplaceBusiness[];
@@ -126,8 +127,20 @@ export default function MarketplaceContent({ businesses }: Props) {
               {selectedBusiness.founderStory}
             </p>
           </div>
-          <div className="mx-auto flex aspect-square w-full max-w-xs items-center justify-center rounded-full bg-neutral-100 text-sm text-neutral-500 md:max-w-sm">
-            {selectedBusiness.founderImage}
+          <div className="relative overflow-hidden mx-auto flex aspect-square w-full max-w-xs items-center justify-center rounded-full bg-neutral-100 text-sm text-neutral-500 md:max-w-sm">
+             {selectedBusiness.founderImage ? (
+                <Image
+                  src={selectedBusiness.founderImage.url}
+                  alt={selectedBusiness.founderImage.alt}
+                  fill
+                  sizes="(min-width: 768px) 384px, 90vw"
+                  className="object-cover"
+                />
+              ) : (
+                <span className="absolute inset-0 flex items-center justify-center text-sm text-neutral-500">
+                  Founder image coming soon
+                </span>
+              )}
           </div>
         </div>
       </section>
@@ -137,8 +150,20 @@ export default function MarketplaceContent({ businesses }: Props) {
         className="bg-linear-to-br from-white to-yep-yellow md:bg-linear-to-r"
       >
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:gap-16 md:px-12 md:py-20">
-          <div className="mx-auto flex aspect-square w-full max-w-sm items-center justify-center rounded-2xl bg-neutral-200 text-sm text-neutral-500">
-            {selectedBusiness.productImage}
+          <div className="relative overflow-hidden mx-auto flex aspect-square w-full max-w-sm items-center justify-center rounded-2xl bg-neutral-200 text-sm text-neutral-500">
+            {selectedBusiness.productImage? (
+                <Image
+                  src={selectedBusiness.productImage.url}
+                  alt={selectedBusiness.productImage.alt}
+                  fill
+                  sizes="(min-width: 768px) 384px, 90vw"
+                  className="object-cover"
+                />
+              ) : (
+                <span className="absolute inset-0 flex items-center justify-center text-sm text-neutral-500">
+                  Product image coming soon
+                </span>
+              )}
           </div>
           <div>
             <h2
@@ -158,22 +183,26 @@ export default function MarketplaceContent({ businesses }: Props) {
         aria-labelledby="marketplace-purchase"
         className="mt-8 bg-yep-navy text-white md:mt-12"
       >
-        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 md:grid-cols-[2fr_1fr] md:gap-16 md:px-12 md:py-12">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 md:grid-cols-[2fr_1fr] md:gap-16 md:px-30 md:py-12">
           <div>
             <h2
               id="marketplace-purchase"
-              className="text-3xl font-bold tracking-tight md:text-4xl"
+              className="text-4xl font-bold tracking-tight md:text-5xl"
             >
               Want to purchase?
             </h2>
-            <a
-              href={selectedBusiness.purchaseUrl}
-              className="mt-6 inline-flex min-h-11 items-center justify-center rounded-2xl bg-yep-yellow px-8 py-3 text-xl font-bold text-yep-navy underline underline-offset-4 transition-colors hover:bg-yep-gold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none md:text-2xl"
-            >
-              Click here.
-            </a>
+            {selectedBusiness.purchaseUrl ? (
+              <a
+                href={selectedBusiness.purchaseUrl}
+                className="mt-6 inline-flex min-h-11 items-center justify-center rounded-2xl bg-yep-yellow px-8 py-3 text-2xl font-bold text-yep-navy underline underline-offset-4 transition-colors hover:bg-yep-gold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none md:text-3xl"
+              >
+                Click here.
+              </a>
+            ) : (
+              <p className="mt-6">Purchase link coming soon.</p>
+            )}
           </div>
-          <div className="flex aspect-[4/3] w-full max-w-60 items-center justify-center rounded-2xl bg-neutral-100 text-sm text-neutral-500 md:justify-self-end">
+          <div className="flex aspect-[4/3] w-60 max-w-60 items-center justify-center rounded-2xl bg-neutral-100 text-sm text-neutral-500 md:40">
             Product image
           </div>
         </div>

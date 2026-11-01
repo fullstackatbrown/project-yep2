@@ -8,15 +8,15 @@ export const metadata: Metadata = { title: "Student Business Marketplace | YEP!"
 // founder images
 const demoFounderImages: MarketplaceImage[] = [
   {
-    url: "youtube.com",
+    url: "https://youtube.com",
     alt: "founder-image-1"
   },
   {
-    url: "youtube.com",
+    url: "https://youtube.com",
     alt: "founder-image-2"
   },
   {
-    url: "youtube.com",
+    url: "https://youtube.com",
     alt: "founder-image-3"
   },
 ]
@@ -24,15 +24,15 @@ const demoFounderImages: MarketplaceImage[] = [
 // product images
 const demoProductImages: MarketplaceImage[] = [
   {
-    url: "youtube.com",
+    url: "https://youtube.com",
     alt: "product-image-1"
   },
   {
-    url: "youtube.com",
+    url: "https://youtube.com",
     alt: "product-image-2"
   },
   {
-    url: "youtube.com",
+    url: "https://youtube.com",
     alt: "product-image-3"
   },
 ]
@@ -46,11 +46,11 @@ const demoBusinesses: MarketplaceBusiness[] = [
     shortDescription: "description",
     founderName: "founder-name", // is this one necessary
     founderStory: "founder-story",
-    founderImage: demoFounderImages[0],
+    founderImage: null,
     productName: "product-name",
     productDescription: "product-description",
-    productImage: demoProductImages[0],
-    purchaseUrl: "youtube.com"
+    productImage: null,
+    purchaseUrl: "https://youtube.com"
   },
   {
     id: "2",
@@ -59,11 +59,11 @@ const demoBusinesses: MarketplaceBusiness[] = [
     shortDescription: "description",
     founderName: "founder-name",
     founderStory: "founder-story",
-    founderImage: demoFounderImages[1],
+    founderImage: null,
     productName: "product-name",
     productDescription: "product-description",
-    productImage: demoProductImages[1],
-    purchaseUrl: "youtube.com"
+    productImage: null,
+    purchaseUrl: "https://youtube.com"
   },
   {
     id: "3",
@@ -72,11 +72,11 @@ const demoBusinesses: MarketplaceBusiness[] = [
     shortDescription: "description",
     founderName: "founder-name", 
     founderStory: "founder-story",
-    founderImage: demoFounderImages[2],
+    founderImage: null,
     productName: "product-name",
     productDescription: "product-description",
-    productImage: demoProductImages[2],
-    purchaseUrl: "youtube.com"
+    productImage: null,
+    purchaseUrl: "https://youtube.com"
   }
 ];
 
