@@ -23,6 +23,21 @@ const missions = [
 
 const container = "mx-auto max-w-7xl px-4 md:px-12";
 
+const historyItems = [
+  { id: 1, text: "Description"},
+  { id: 2, text: "Description"},
+  { id: 3, text: "Description"},
+  { id: 4, text: "Description"},
+];
+
+const chapters = [
+  { id: 1, name: "Chapter name", src: "" },
+  { id: 2, name: "Chapter name", src: "" },
+  { id: 3, name: "Chapter name", src: "" },
+  { id: 4, name: "Chapter name", src: "" },
+  { id: 5, name: "Chapter name", src: "" },
+];
+
 export default function Page() {
   return (
     <div>
@@ -114,6 +129,64 @@ export default function Page() {
           ))}
         </div>
       </div>
+
+    <section aria-labelledby="history-heading" className={`${container} py-16 md:py-24`}>
+      <h2 id="history-heading" className="text-center text-3xl font-bold tracking-tight md:text-5xl">
+        History of YEP!
+      </h2>
+
+      <ol className="relative mt-12 grid gap-8 md:mt-24 md:grid-cols-4 md:gap-10">
+        <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-[9px] top-0 w-[3px] bg-yep-yellow md:bottom-auto md:left-0 md:right-0 md:top-[9px] md:h-[3px] md:w-auto"/>
+
+        {historyItems.map((item) => (
+          <li key={item.id} className="relative pl-10 md:pl-0 md:pt-10">
+            <span aria-hidden="true" className="absolute left-0 top-0 size-5 rounded-full bg-yep-navy"/>
+
+            <div className="flex min-h-28 flex-col justify-center rounded-[2rem] bg-[linear-gradient(to_bottom,#fffce5,#fbea64)] px-6 py-7">
+              <p className="mt-1 text-sm leading-snug md:text-base">
+                {item.text}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section aria-labelledby="chapters-heading" className="bg-[linear-gradient(105deg,#ffffff_0%,#fff8c5_45%,#fbea64_100%)] py-14 md:py-20">
+      <div className={container}>
+        <h2 id="chapters-heading" className="text-center text-3xl font-bold tracking-tight md:text-5xl">
+          YEP! National & Our Chapters
+        </h2>
+
+        <p className="mx-auto mt-5 max-w-6xl text-center text-lg leading-snug md:text-2xl">
+          Description
+        </p>
+
+        <ul className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 md:mt-16 lg:grid-cols-5 lg:gap-x-12">
+          {chapters.map((chapter) => (
+            <li key={chapter.id} className="text-center">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-white shadow-[0_5px_3px_rgba(0,0,0,0.2)]">
+                {chapter.src ? (
+                  <Image
+                    src={chapter.src}
+                    alt={`${chapter.name} chapter`}
+                    fill
+                    sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw"
+                    className="object-cover"
+                  />
+                ) : (
+                  <div aria-hidden="true" className="absolute inset-0 bg-[#fafafa] bg-[conic-gradient(#eaeaea_25%,transparent_0_50%,#eaeaea_0_75%,transparent_0)] bg-size-[32px_32px]"/>
+                )}
+              </div>
+
+              <h3 className="mt-5 text-base font-bold md:text-lg">
+                {chapter.name}
+              </h3>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
     </div>
   );
 }
