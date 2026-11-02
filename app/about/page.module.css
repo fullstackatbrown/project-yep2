@@ -1,0 +1,19 @@
+.photoPlaceholder {
+  background-color: #fafafa;
+  background-image: conic-gradient(
+    #ececec 25%,
+    #fafafa 0 50%,
+    #ececec 0 75%,
+    #fafafa 0
+  );
+  background-size: 68px 68px;
+}
+
+.heroPlaceholder {
+  background-size: clamp(80px, 12.5vw, 180px) clamp(80px, 12.5vw, 180px);
+}
+
+.missionCard {
+  background: linear-gradient(to bottom, #fffced, #fae86b);
+  box-shadow: 0 4px 3px rgb(0 0 0 / 22%);
+}
