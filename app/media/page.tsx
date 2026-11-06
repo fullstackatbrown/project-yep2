@@ -14,12 +14,12 @@ export const metadata: Metadata = { title: "Media / Gallery | YEP!" };
  *   3. Albums + "Now viewing" photo grid    -> GalleryContent.tsx (the interactive part)
  *   4. Call to action  Join Today / Follow on Instagram
  *
- * To change the albums and photos, edit media-data.ts.
+ * To change the albums and photos, we can easily edit media-data.ts, rather than 
+ * editing the JSX logic here. 
  */
 
-// ---------- Content you can edit ----------
 
-// Photo on the right side of the hero, e.g. "/media/hero.jpg" (file in /public). Empty shows a placeholder.
+// Photo on the right side of the hero section, e.g. "/media/hero.jpg" (file in /public). Empty shows a placeholder.
 const heroImage = "";
 
 // Set embedUrl to a YouTube/Vimeo embed link (e.g. "https://www.youtube.com/embed/<id>") to replace the placeholder.
