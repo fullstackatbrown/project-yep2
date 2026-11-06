@@ -7,3 +7,6 @@ const base =
 export const primaryButton = `${base} bg-yep-navy text-white hover:bg-yep-navy-700`;
 
 export const accentButton = `${base} bg-yep-yellow-300 text-yep-ink hover:bg-yep-gold`;
+
+// Transparent with a navy border, for secondary actions next to a filled button.
+export const outlineButton = `${base} border-2 border-yep-navy text-yep-navy hover:bg-yep-yellow-100`;
