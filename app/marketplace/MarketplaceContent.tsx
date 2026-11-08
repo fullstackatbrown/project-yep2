@@ -1,10 +1,11 @@
 "use client";
-import {useState} from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { MarketplaceBusiness } from "./marketplace-types";
 import Image from "next/image";
 
 type Props = {
   businesses: MarketplaceBusiness[];
+  children: ReactNode;
 };
 
 type BusinessCardProps = {
@@ -27,17 +28,19 @@ function BusinessCard({ business, selected }: BusinessCardProps) {
     : "";
 
   return (
-    <div
-      className={`flex aspect-square min-h-72 w-full min-w-0 flex-col items-center rounded-2xl border-2 px-3 py-6 sm:px-6 md:px-8 md:py-8 ${cardStyle}`}
-    >
-      <h3
-        className={`max-w-[12ch] text-xl font-bold leading-tight sm:text-2xl md:text-3xl ${titleStyle}`}
+    <div className="@container w-full min-w-0">
+      <div
+        className={`flex min-h-[min(var(--card-width),clamp(18rem,calc(100dvh_-_22rem),38rem))] w-full flex-col items-center wrap-anywhere rounded-2xl border-2 px-[clamp(0.75rem,3vw,2rem)] py-[clamp(1.5rem,3vw,2rem)] ${cardStyle}`}
       >
-        {business.name}
-      </h3>
-      <p className="mt-6 max-w-[24ch] leading-snug md:mt-10">
-        {business.shortDescription}
-      </p>
+        <h3
+          className={`max-w-[12ch] text-[clamp(1.25rem,3vw,1.875rem)] font-bold leading-tight ${titleStyle}`}
+        >
+          {business.name}
+        </h3>
+        <p className="mt-[clamp(1.5rem,3.5vw,2.5rem)] max-w-[24ch] leading-snug">
+          {business.shortDescription}
+        </p>
+      </div>
     </div>
   );
 }
@@ -47,12 +50,24 @@ function BusinessCard({ business, selected }: BusinessCardProps) {
  * @param param0 all the businesses
  * @returns 
  */
-export default function MarketplaceContent({ businesses }: Props) {
+export default function MarketplaceContent({ businesses, children }: Props) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const count = businesses.length;
 
+  // set the view to include the entireity of the marketplace header section persisting through vertical window resize
+  const openingRef = useRef<HTMLDivElement>(null);
+  const [openingHeight, setOpeningHeight] = useState(0);
+
+  useEffect(() => {
+    const opening = openingRef.current;
+    if (!opening) return;
+    const observer = new ResizeObserver(() => setOpeningHeight(opening.offsetHeight));
+    observer.observe(opening);
+    return () => observer.disconnect();
+  }, [count]);
+
   if (count === 0) {
-    return <p>No businesses are available yet. Check back soon.</p>;
+    return <>{children}<p>No businesses are available yet. Check back soon.</p></>;
   }
 
   // we need three businesses to show
@@ -69,62 +84,68 @@ export default function MarketplaceContent({ businesses }: Props) {
 
   return (
     <div>
-      <section
-        aria-labelledby="marketplace-carousel"
-        className="text-center"
-      >
-        <h2 id="marketplace-carousel" className="sr-only">
-          Explore student businesses
-        </h2>
+      <section aria-labelledby="marketplace-heading">
+        <div ref={openingRef} className="flow-root">
+          {children}
+          <div className="flow-root text-center">
+            <h2 id="marketplace-carousel" className="sr-only">
+              Explore student businesses
+            </h2>
 
-        <div className="relative mx-auto mb-10 max-w-7xl px-6 md:mb-12 md:px-12">
+            <div className="relative mx-auto mb-4 w-full shrink-0 px-[clamp(1.5rem,3vw,3rem)] [--card-width:min(calc(66.667vw_-_3rem),calc(32vw_+_7rem),38rem)]">
 
-          <button
-            type="button"
-            aria-label="Previous business"
-            onClick={() => move(-1)}
-            className="group absolute left-1 top-1/2 z-10 flex h-16 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yep-navy md:left-6"
-          >
-            <span className="flex h-16 w-6 items-center justify-center rounded-lg bg-yep-navy transition-colors group-hover:bg-yep-navy-700 motion-reduce:transition-none">
-              <svg width="12" height="20" viewBox="0 0 12 20" fill="currentColor" aria-hidden="true">
-                <path d="M9 2 2 10 9 18Z" />
-              </svg>
-            </span>
-          </button>
+              <button
+                type="button"
+                aria-label="Previous business"
+                onClick={() => move(-1)}
+                className="group absolute left-[clamp(0.25rem,calc(3vw_-_0.75rem),1.5rem)] top-1/2 z-10 flex h-16 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yep-navy"
+              >
+                <span className="flex h-16 w-6 items-center justify-center rounded-lg bg-yep-navy transition-colors group-hover:bg-yep-navy-700 motion-reduce:transition-none">
+                  <svg width="12" height="20" viewBox="0 0 12 20" fill="currentColor" aria-hidden="true">
+                    <path d="M9 2 2 10 9 18Z" />
+                  </svg>
+                </span>
+              </button>
 
-          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-start gap-3 md:gap-8">
-            <div className="mt-3 min-w-0 overflow-hidden md:mt-4">
-              <div className="w-[200%] -translate-x-1/2">
-                <BusinessCard business={businesses[previousIndex]} selected={false} />
+              <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_var(--card-width)_minmax(0,1fr)] items-start gap-[clamp(0.75rem,2vw,2rem)]">
+                <div className="mt-[clamp(0.75rem,1.5vw,1rem)] min-w-0 overflow-hidden">
+                  <div className="relative left-full w-[max(100%,var(--card-width))] -translate-x-full">
+                    <BusinessCard business={businesses[previousIndex]} selected={false} />
+                  </div>
+                </div>
+                <BusinessCard business={selectedBusiness} selected={true} />
+                <div className="mt-[clamp(0.75rem,1.5vw,1rem)] min-w-0 overflow-hidden">
+                  <div className="w-[max(100%,var(--card-width))]">
+                    <BusinessCard business={businesses[nextIndex]} selected={false} />
+                  </div>
+                </div>
               </div>
+
+              <button
+                type="button"
+                aria-label="Next business"
+                onClick={() => move(1)}
+                className="group absolute right-[clamp(0.25rem,calc(3vw_-_0.75rem),1.5rem)] top-1/2 z-10 flex h-16 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yep-navy"
+              >
+                <span className="flex h-16 w-6 items-center justify-center rounded-lg bg-yep-navy transition-colors group-hover:bg-yep-navy-700 motion-reduce:transition-none">
+                  <svg width="12" height="20" viewBox="0 0 12 20" fill="currentColor" aria-hidden="true">
+                    <path d="M3 2 10 10 3 18Z" />
+                  </svg>
+                </span>
+              </button>
             </div>
-            <BusinessCard business={selectedBusiness} selected={true} />
-            <div className="mt-3 min-w-0 overflow-hidden md:mt-4">
-              <div className="w-[200%]">
-                <BusinessCard business={businesses[nextIndex]} selected={false} />
-              </div>
-            </div>
+
           </div>
-
-          <button
-            type="button"
-            aria-label="Next business"
-            onClick={() => move(1)}
-            className="group absolute right-1 top-1/2 z-10 flex h-16 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yep-navy md:right-6"
-          >
-            <span className="flex h-16 w-6 items-center justify-center rounded-lg bg-yep-navy transition-colors group-hover:bg-yep-navy-700 motion-reduce:transition-none">
-              <svg width="12" height="20" viewBox="0 0 12 20" fill="currentColor" aria-hidden="true">
-                <path d="M3 2 10 10 3 18Z" />
-              </svg>
-            </span>
-          </button>
         </div>
-
-        <div className="bg-linear-to-b from-white to-neutral-300 px-4 py-8 text-center md:py-10">
+        <div
+          className="grid [--header-offset:4rem] md:[--header-offset:6.25rem] h-[clamp(3.25rem,calc(100dvh_-_var(--header-offset)_-_var(--opening-height)),8rem)] place-items-center bg-linear-to-b from-white to-neutral-300 px-4 py-4 text-center"
+          // here is where we actually set the opening height of header
+          style={{ "--opening-height": `${openingHeight}px` } as CSSProperties}
+        >
           <p className="text-sm font-semibold text-neutral-600">{selectedIndex + 1} / {count}</p>
         </div>
       </section>
-    
+
       <section aria-labelledby="marketplace-founder" className="bg-white">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:gap-16 md:px-12 md:py-20">
           <div>
@@ -160,14 +181,14 @@ export default function MarketplaceContent({ businesses }: Props) {
         aria-labelledby="marketplace-product"
         className="bg-linear-to-br from-white to-yep-yellow md:bg-linear-to-r"
       >
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:gap-16 md:px-12 md:py-20">
-          <div className="relative overflow-hidden mx-auto flex aspect-square w-full max-w-sm items-center justify-center rounded-2xl bg-neutral-200 text-sm text-neutral-500">
+        <div className="mx-auto grid max-w-[90rem] items-start gap-y-4 px-[clamp(1rem,4.167vw,3.75rem)] py-[clamp(2rem,5.5vw,5rem)] sm:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] sm:gap-x-[clamp(1.5rem,4.5vw,4rem)] sm:gap-y-6">
+          <div className="relative overflow-hidden row-start-2 flex aspect-square w-full max-w-[min(72vw,18rem)] sm:col-start-1 sm:max-w-[32rem] items-center justify-center rounded-2xl bg-neutral-200 text-sm text-neutral-500">
             {selectedBusiness.productImage? (
                 <Image
                   src={selectedBusiness.productImage.url}
                   alt={selectedBusiness.productImage.alt}
                   fill
-                  sizes="(min-width: 768px) 384px, 90vw"
+                  sizes="(min-width: 1390px) 512px, (min-width: 640px) 38vw, (min-width: 400px) 288px, 72vw"
                   className="object-cover"
                 />
               ) : (
@@ -176,14 +197,14 @@ export default function MarketplaceContent({ businesses }: Props) {
                 </span>
               )}
           </div>
-          <div>
+          <div className="contents">
             <h2
               id="marketplace-product"
-              className="text-3xl font-bold tracking-tight md:text-4xl"
+              className="min-w-0 wrap-anywhere text-3xl font-bold tracking-tight row-start-1 sm:col-start-2 md:text-4xl"
             >
               {selectedBusiness.productName}
             </h2>
-            <p className="mt-6 max-w-prose whitespace-pre-line leading-relaxed">
+            <p className="row-start-3 min-w-0 max-w-prose whitespace-pre-line wrap-anywhere leading-relaxed sm:col-start-2 sm:row-start-2">
               {selectedBusiness.productDescription}
             </p>
           </div>
@@ -192,13 +213,13 @@ export default function MarketplaceContent({ businesses }: Props) {
 
       <section
         aria-labelledby="marketplace-purchase"
-        className="mt-8 bg-yep-navy text-white md:mt-12"
+        className="bg-yep-navy text-white"
       >
-        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 md:grid-cols-[2fr_1fr] md:gap-16 md:px-30 md:py-12">
+        <div className="mx-auto grid max-w-7xl items-center gap-5 px-[clamp(1rem,4.167vw,3.75rem)] py-[clamp(2rem,4vw,3rem)] sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] sm:gap-8">
           <div>
             <h2
               id="marketplace-purchase"
-              className="text-4xl font-bold tracking-tight md:text-5xl"
+              className="text-[clamp(1.875rem,4vw,3rem)] font-bold leading-tight tracking-tight"
             >
               Want to purchase?
             </h2>
@@ -213,7 +234,7 @@ export default function MarketplaceContent({ businesses }: Props) {
               <p className="mt-6">Purchase link coming soon.</p>
             )}
           </div>
-          <div className="flex aspect-[4/3] w-60 max-w-60 items-center justify-center rounded-2xl bg-neutral-100 text-sm text-neutral-500 md:40">
+          <div className="flex aspect-[4/3] w-full max-w-[clamp(9rem,25vw,15rem)] sm:justify-self-end items-center justify-center rounded-2xl bg-neutral-100 text-sm text-neutral-500">
             Product image
           </div>
         </div>
