@@ -5,6 +5,8 @@ import Image from "next/image";
 
 type Props = {
   businesses: MarketplaceBusiness[];
+  // slug of the business to show first; falls back to the first business
+  initialSlug?: string;
 };
 
 type BusinessCardProps = {
@@ -47,8 +49,12 @@ function BusinessCard({ business, selected }: BusinessCardProps) {
  * @param param0 all the businesses
  * @returns 
  */
-export default function MarketplaceContent({ businesses }: Props) {
-  const [selectedIndex, setSelectedIndex] = useState(0);
+export default function MarketplaceContent({ businesses, initialSlug }: Props) {
+  // Start on the business matching initialSlug. findIndex returns -1 when there's no match
+  // (or no slug), and Math.max turns that into 0, the first business.
+  const [selectedIndex, setSelectedIndex] = useState(() =>
+    Math.max(0, businesses.findIndex((business) => business.slug === initialSlug)),
+  );
   const count = businesses.length;
 
   if (count === 0) {
