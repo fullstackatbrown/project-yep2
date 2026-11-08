@@ -19,8 +19,10 @@
   --color-yep-yellow: #f5e94a;     /* bright logo yellow */
   --color-yep-yellow-300: #f8e48a; /* header + footer gradient yellow, SEND button */
   --color-yep-yellow-100: #fbf3c9; /* hover tints */
-  --color-yep-cream: #fcf4c8;      /* mobile menu background */
+  --color-yep-cream: #FFFAE6;      /* mobile menu background */
   --color-yep-gold: #f2d65a;       /* SEND hover */
+  --color-yep-dark-yellow: #F5D33B;
+  --color-yep-beige: #E8E2CC;
 
   /* YEP National logo strip: slides one full copy of the list, then loops */
   --animate-marquee: marquee 40s linear infinite;

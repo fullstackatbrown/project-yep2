@@ -134,7 +134,7 @@ type AlbumCardProps = {
 function AlbumCard({ album, selected, onSelect }: AlbumCardProps) {
   const borderStyle = selected
     ? "border-yep-navy"
-    : "border-yep-yellow-100 hover:border-yep-yellow-300";
+    : "border-yep-beige hover:border-yep-yellow-300";
 
   return (
     <button
@@ -150,7 +150,7 @@ function AlbumCard({ album, selected, onSelect }: AlbumCardProps) {
           label="[Cover photo]"
           sizes="(min-width: 768px) 33vw, 100vw"
         />
-        <span className="absolute left-3 top-3 rounded-full bg-yep-yellow-300 px-2.5 py-0.5 text-xs font-medium text-yep-navy">
+        <span className="absolute left-3 top-3 rounded-full bg-yep-dark-yellow px-2.5 py-0.5 text-xs font-medium text-yep-navy">
           {album.category}
         </span>
       </div>
@@ -475,8 +475,8 @@ export default function GalleryContent({ albums, categories }: Props) {
               {[ALL_CATEGORIES, ...categories].map((name) => {
                 const isActive = category === name;
                 const activeStyle = isActive
-                  ? "border-yep-yellow-300 bg-yep-yellow-300 text-yep-navy"
-                  : "border-yep-yellow-100 bg-white text-yep-navy hover:border-yep-yellow-300";
+                  ? "border-yep-navy bg-yep-dark-yellow text-yep-navy"
+                  : "border-yep-beige bg-white text-yep-navy hover:border-yep-dark-yellow";
 
                 return (
                   <button
@@ -498,7 +498,7 @@ export default function GalleryContent({ albums, categories }: Props) {
               <select
                 value={year}
                 onChange={(event) => setYear(event.target.value)}
-                className={`${pillBase} border-yep-yellow-100 bg-white text-yep-ink`}
+                className={`${pillBase} border-yep-beige bg-white text-yep-ink`}
               >
                 <option>{ALL_YEARS}</option>
                 {years.map((season) => (

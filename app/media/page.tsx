@@ -74,7 +74,7 @@ export default function Page() {
             {/* Decorative, so hidden from screen readers; hidden on phones where it would crowd the photo */}
             <span
               aria-hidden="true"
-              className="absolute -bottom-6 -left-6 hidden h-20 w-20 -rotate-12 items-center justify-center rounded-full border-2 border-yep-navy bg-yep-gold text-xl font-black text-yep-navy md:flex"
+              className="absolute -bottom-6 -left-6 hidden h-20 w-20 -rotate-12 items-center justify-center rounded-full border-2 border-yep-navy bg-yep-dark-yellow text-xl font-black text-yep-navy md:flex"
             >
               YEP!
             </span>
@@ -116,7 +116,7 @@ export default function Page() {
       {/* 4. Call to action */}
       <section aria-labelledby="media-cta-heading" className="py-16 md:py-24">
         <div className={container}>
-          <div className="flex flex-col gap-6 rounded-3xl bg-yep-gold px-6 py-10 md:flex-row md:items-center md:justify-between md:px-12">
+          <div className="flex flex-col gap-6 rounded-3xl bg-yep-dark-yellow px-6 py-10 md:flex-row md:items-center md:justify-between md:px-12">
             <div>
               <h2 id="media-cta-heading" className="text-2xl font-bold tracking-tight text-yep-navy md:text-4xl">
                 Want to be in the next album?
