@@ -43,16 +43,16 @@ export default function Page() {
     <div>
       <section aria-labelledby="about-heading" className="pt-10 md:pt-20">
         <div className={`${container} pb-8 md:pb-12`}>
-          <p className="mb-6 inline-block rounded-xl bg-yep-yellow px-6 py-2 text-sm uppercase md:text-xl">
+          <p className="mb-6 inline-block rounded-xl bg-yep-yellow px-6 py-2 text-sm uppercase md:text-l">
             About Us
           </p>
           <h1
             id="about-heading"
-            className="max-w-5xl text-4xl font-bold leading-[1.15] tracking-tight md:text-5xl lg:text-6xl"
+            className="max-w-5xl text-4xl font-bold leading-[1.15] tracking-tight md:text-5xl lg:text-5xl"
           >
             Entrepreneurship education, open to every student.
           </h1>
-          <p className="mt-5 max-w-6xl text-lg leading-snug md:text-2xl lg:text-3xl">
+          <p className="mt-5 max-w-6xl text-lg leading-snug md:text-2xl lg:text-2xl">
             YEP! is a free entrepreneurship education program for high school
             students from under-resourced schools, hosted at universities
             globally.
@@ -88,7 +88,7 @@ export default function Page() {
       >
         <h2
           id="missions-heading"
-          className="text-center text-3xl font-bold tracking-tight md:text-5xl"
+          className="text-center text-3xl font-bold tracking-tight md:text-4xl"
         >
           Our Three Missions
         </h2>
@@ -96,7 +96,7 @@ export default function Page() {
           {missions.map((mission) => (
             <li
               key={mission}
-              className={`${styles.missionCard} flex min-h-44 items-center justify-center rounded-[2.5rem] px-7 py-10 text-center text-lg leading-snug md:min-h-60 md:text-xl lg:text-2xl`}
+              className={`${styles.missionCard} flex min-h-44 items-center justify-center rounded-[2.5rem] px-7 py-10 text-center text-lg leading-snug md:min-h-60 md:text-l lg:text-xl`}
             >
               <p className="max-w-xs">{mission}</p>
             </li>
@@ -131,7 +131,7 @@ export default function Page() {
       </div>
 
     <section aria-labelledby="history-heading" className={`${container} py-16 md:py-24`}>
-      <h2 id="history-heading" className="text-center text-3xl font-bold tracking-tight md:text-5xl">
+      <h2 id="history-heading" className="text-center text-3xl font-bold tracking-tight md:text-4xl">
         History of YEP!
       </h2>
 
@@ -154,11 +154,11 @@ export default function Page() {
 
     <section aria-labelledby="chapters-heading" className="bg-[linear-gradient(105deg,#ffffff_0%,#fff8c5_45%,#fbea64_100%)] py-14 md:py-20">
       <div className={container}>
-        <h2 id="chapters-heading" className="text-center text-3xl font-bold tracking-tight md:text-5xl">
+        <h2 id="chapters-heading" className="text-center text-3xl font-bold tracking-tight md:text-4xl">
           YEP! National & Our Chapters
         </h2>
 
-        <p className="mx-auto mt-5 max-w-6xl text-center text-lg leading-snug md:text-2xl">
+        <p className="mx-auto mt-5 max-w-6xl text-center text-lg leading-snug md:text-xl">
           Description
         </p>
 
