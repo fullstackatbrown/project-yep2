@@ -20,11 +20,11 @@ export default async function Page() {
         >
           <h1
             id="marketplace-heading"
-            className="text-[clamp(1.875rem,4.5vw,2.5rem)] font-bold leading-tight tracking-tight"
+            className="text-[clamp(1.875rem,4.5vw,3rem)] font-bold leading-tight tracking-tight"
           >
             Student Business Marketplace
           </h1>
-          <p className="mx-auto mt-4 max-w-prose leading-relaxed">
+          <p className="mx-auto mt-4 max-w-prose text-[clamp(1rem,1.4vw,1.125rem)] leading-relaxed">
             Lorem ipsum dolor sit amet, consectetur.
           </p>
         </section>

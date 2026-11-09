@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { MarketplaceBusiness } from "./marketplace-types";
 import Image from "next/image";
+import styles from "./carousel.module.css";
 
 type Props = {
   businesses: MarketplaceBusiness[];
@@ -28,16 +29,16 @@ function BusinessCard({ business, selected }: BusinessCardProps) {
     : "";
 
   return (
-    <div className="@container w-full min-w-0">
+    <div className={`${styles.card} @container w-full min-w-0`}>
       <div
-        className={`flex min-h-[min(var(--card-width),clamp(18rem,calc(100dvh_-_22rem),38rem))] w-full flex-col items-center wrap-anywhere rounded-2xl border-2 px-[clamp(0.75rem,3vw,2rem)] py-[clamp(1.5rem,3vw,2rem)] ${cardStyle}`}
+        className={`flex min-h-[min(var(--card-width),clamp(18rem,100dvh_-_22rem,38rem))] w-full flex-col items-center wrap-anywhere rounded-2xl border-2 px-[clamp(0.75rem,calc(32cqw_-_3rem),22cqw)] py-[clamp(1.5rem,3vw,2rem)] ${cardStyle}`}
       >
         <h3
-          className={`max-w-[12ch] text-[clamp(1.25rem,3vw,1.875rem)] font-bold leading-tight ${titleStyle}`}
+          className={`w-full text-[clamp(1.25rem,3vw,2.125rem)] font-bold leading-tight ${titleStyle}`}
         >
           {business.name}
         </h3>
-        <p className="mt-[clamp(1.5rem,3.5vw,2.5rem)] max-w-[24ch] leading-snug">
+        <p className="mt-[clamp(1.5rem,3.5vw,2.5rem)] w-full text-[clamp(1.125rem,3vw,1.6rem)] leading-snug">
           {business.shortDescription}
         </p>
       </div>
@@ -51,7 +52,8 @@ function BusinessCard({ business, selected }: BusinessCardProps) {
  * @returns 
  */
 export default function MarketplaceContent({ businesses, children }: Props) {
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [position, setPosition] = useState(0);
+  const [direction, setDirection] = useState<-1 | 1>();
   const count = businesses.length;
 
   // set the view to include the entireity of the marketplace header section persisting through vertical window resize
@@ -70,16 +72,16 @@ export default function MarketplaceContent({ businesses, children }: Props) {
     return <>{children}<p>No businesses are available yet. Check back soon.</p></>;
   }
 
-  // we need three businesses to show
+  function businessIndex(slot: number) {
+    return ((slot % count) + count) % count;
+  }
+  const selectedIndex = businessIndex(position);
   const selectedBusiness = businesses[selectedIndex];
-  const previousIndex = (selectedIndex - 1 + count) % count;
-  const nextIndex = (selectedIndex + 1) % count;
-
   // when the left or right button is clicked
-  function move(direction: -1 | 1) {
-    setSelectedIndex((current) => (
-      (current + direction + count) % count
-    ));
+  function move(step: -1 | 1) {
+    if (count < 2) return;
+    setDirection(step);
+    setPosition((current) => current + step);
   }  
 
   return (
@@ -107,19 +109,23 @@ export default function MarketplaceContent({ businesses, children }: Props) {
                 </span>
               </button>
 
-              <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_var(--card-width)_minmax(0,1fr)] items-start gap-[clamp(0.75rem,2vw,2rem)]">
-                {/*gradient the card side close to edge to fade into the edge*/}
-                <div className="mt-[clamp(0.75rem,1.5vw,1rem)] min-w-0 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_min(35%,3rem))]">
-                  <div className="relative left-full w-[max(100%,var(--card-width))] -translate-x-full">
-                    <BusinessCard business={businesses[previousIndex]} selected={false} />
+              <div
+                key={selectedIndex}
+                data-direction={direction}
+                className={`${styles.cards} flex items-start justify-center gap-[clamp(0.75rem,2vw,2rem)] overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_min(6%,3rem),black_calc(100%_-_min(6%,3rem)),transparent)]`}
+              >
+                {[-1, 0, 1].map((offset) => (
+                  <div
+                    key={offset}
+                    aria-hidden={offset !== 0}
+                    className={`w-[var(--card-width)] shrink-0 ${offset === 0 ? "" : "pt-[clamp(0.75rem,1.5vw,1rem)]"}`}
+                  >
+                    <BusinessCard
+                      business={businesses[businessIndex(position + offset)]}
+                      selected={offset === 0}
+                    />
                   </div>
-                </div>
-                <BusinessCard business={selectedBusiness} selected={true} />
-                <div className="mt-[clamp(0.75rem,1.5vw,1rem)] min-w-0 overflow-hidden [mask-image:linear-gradient(to_left,transparent,black_min(35%,3rem))]">
-                  <div className="w-[max(100%,var(--card-width))]">
-                    <BusinessCard business={businesses[nextIndex]} selected={false} />
-                  </div>
-                </div>
+                ))}
               </div>
 
               <button
@@ -152,11 +158,11 @@ export default function MarketplaceContent({ businesses, children }: Props) {
           <div>
             <h2
               id="marketplace-founder"
-              className="text-3xl font-bold tracking-tight md:text-4xl"
+              className="text-[clamp(1.875rem,3.5vw,2.75rem)] font-bold leading-tight tracking-tight"
             >
               {selectedBusiness.founderName} Story
             </h2>
-            <p className="mt-6 max-w-prose leading-relaxed text-yep-ink">
+            <p className="mt-6 max-w-prose text-[clamp(1rem,1.5vw,1.25rem)] leading-relaxed text-yep-ink">
               {selectedBusiness.founderStory}
             </p>
           </div>
@@ -182,15 +188,15 @@ export default function MarketplaceContent({ businesses, children }: Props) {
         aria-labelledby="marketplace-product"
         className="bg-linear-to-br from-white to-yep-yellow md:bg-linear-to-r"
       >
-        <div className="mx-auto grid max-w-[90rem] items-start gap-y-10 px-4 py-14 sm:px-[clamp(1rem,4.167vw,3.75rem)] sm:py-[clamp(2rem,5.5vw,5rem)] sm:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] sm:gap-x-[clamp(1.5rem,4.5vw,4rem)] sm:gap-y-6">
+        <div className="mx-auto grid max-w-7xl items-start gap-y-10 px-4 py-14 md:px-12 sm:py-[clamp(2rem,5.5vw,5rem)] sm:grid-cols-2 sm:gap-x-[clamp(1.5rem,4.5vw,4rem)] sm:gap-y-6">
           <div className="sm:contents">
             <h2
               id="marketplace-product"
-              className="min-w-0 wrap-anywhere text-3xl font-bold tracking-tight row-start-1 sm:col-start-2 md:text-4xl"
+              className="min-w-0 wrap-anywhere text-[clamp(1.875rem,3.5vw,2.75rem)] font-bold leading-tight tracking-tight row-start-1 sm:col-start-2"
             >
               {selectedBusiness.productName}
             </h2>
-            <p className="mt-6 sm:mt-0 min-w-0 max-w-prose whitespace-pre-line wrap-anywhere leading-relaxed sm:col-start-2 sm:row-start-2">
+            <p className="mt-6 sm:mt-0 min-w-0 max-w-prose text-[clamp(1rem,1.5vw,1.25rem)] whitespace-pre-line wrap-anywhere leading-relaxed sm:col-start-2 sm:row-start-2">
               {selectedBusiness.productDescription}
             </p>
           </div>
@@ -200,7 +206,7 @@ export default function MarketplaceContent({ businesses, children }: Props) {
                   src={selectedBusiness.productImage.url}
                   alt={selectedBusiness.productImage.alt}
                   fill
-                  sizes="(min-width: 1390px) 512px, (min-width: 640px) 38vw, (min-width: 352px) 320px, calc(100vw - 2rem)"
+                  sizes="(min-width: 1174px) 512px, (min-width: 768px) calc(47.75vw - 3rem), (min-width: 640px) calc(47.75vw - 1rem), (min-width: 352px) 320px, calc(100vw - 2rem)"
                   className="object-cover"
                 />
               ) : (
@@ -220,14 +226,14 @@ export default function MarketplaceContent({ businesses, children }: Props) {
           <div className="flex flex-wrap items-center gap-3 sm:block">
             <h2
               id="marketplace-purchase"
-              className="text-[clamp(1.125rem,5vw,1.875rem)] sm:text-[clamp(1.875rem,4vw,3rem)] font-bold leading-tight tracking-tight"
+              className="text-[clamp(1.125rem,5vw,1.875rem)] sm:text-[clamp(1.875rem,4vw,3.25rem)] font-bold leading-tight tracking-tight"
             >
               Want to purchase?
             </h2>
             {selectedBusiness.purchaseUrl ? (
               <a
                 href={selectedBusiness.purchaseUrl}
-                className="sm:mt-6 inline-flex min-h-11 items-center justify-center rounded-2xl bg-yep-yellow px-3 py-2 text-base sm:px-8 sm:py-3 sm:text-2xl font-bold text-yep-navy underline underline-offset-4 transition-colors hover:bg-yep-gold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none md:text-3xl"
+                className="sm:mt-6 inline-flex min-h-11 items-center justify-center rounded-2xl bg-yep-yellow px-3 py-2 text-base sm:px-8 sm:py-3 sm:text-2xl font-bold text-yep-navy underline underline-offset-4 transition-colors hover:bg-yep-gold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none md:text-[clamp(1.875rem,2.5vw,2.125rem)]"
               >
                 Click here.
               </a>
