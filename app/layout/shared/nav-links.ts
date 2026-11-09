@@ -6,11 +6,10 @@ export type NavLink = {
   href: string;
 };
 
-// The 4 "Page" slots in the header design.
-// "Apply" is reached through the JOIN TODAY button instead of a nav slot.
+// The "Page" slots in the header design.
 export const PRIMARY_NAV: NavLink[] = [
   { label: "Marketplace", href: "/marketplace" },
-  { label: "Applications", href: "/applications" },
+  { label: "Apply", href: "/applications" },
   { label: "About Us", href: "/about" },
   { label: "Team", href: "/team" },
   { label: "Media", href: "/media" },
@@ -30,7 +29,7 @@ export const FOOTER_NAV: NavLink[] = [
 
 // Values from the older footer frame; Instagram is still a placeholder in Figma.
 export const CONTACT = {
-  email: "yep@brown.edu",
+  email: "pvd.outreach@yepprogram.org",
   phone: "(401) 863-1000",
   instagramHandle: "", // TODO: fill in, e.g. "yepatbrown"
   location: "Providence, RI",
