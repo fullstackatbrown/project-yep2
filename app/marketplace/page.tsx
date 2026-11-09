@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import MarketplaceContent from "./MarketplaceContent";
 import { getMarketplaceBusinesses } from "./marketplace-data";
+import styles from "./marketplace.module.css";
 
 export const metadata: Metadata = { title: "Student Business Marketplace | YEP!" };
 
@@ -19,20 +20,18 @@ export default async function Page({ searchParams }: PageProps<"/marketplace">) 
   return (
     <div className="bg-white text-yep-ink">
       <MarketplaceContent businesses={businesses} initialSlug={initialSlug}>
-        <section
-          aria-labelledby="marketplace-heading"
-          className="mx-auto max-w-7xl px-4 pb-6 pt-8 text-center"
-        >
+        <div className="mx-auto max-w-7xl px-4 pb-5 pt-9 text-center md:px-12 md:pt-12">
           <h1
             id="marketplace-heading"
-            className="text-[clamp(1.875rem,4.5vw,3rem)] font-bold leading-tight tracking-tight"
+            className={`${styles.intro} text-balance text-[clamp(1.875rem,4.5vw,3rem)] font-bold leading-tight tracking-tight`}
           >
             Student Business Marketplace
           </h1>
-          <p className="mx-auto mt-4 max-w-prose text-[clamp(1rem,1.4vw,1.125rem)] leading-relaxed">
-            Lorem ipsum dolor sit amet, consectetur.
+          <p className={`${styles.intro} ${styles.introDelay} mt-3 text-pretty text-[clamp(1rem,1.4vw,1.125rem)] leading-relaxed`}>
+            Meet the student founders behind YEP&apos;s businesses. Pick one
+            below to read its story and shop its product.
           </p>
-        </section>
+        </div>
       </MarketplaceContent>
     </div>
   );
