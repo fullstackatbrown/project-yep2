@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { MarketplaceBusiness } from "./marketplace-types";
 import Image from "next/image";
+import { accentButton } from "../layout/shared/buttons";
 import styles from "./carousel.module.css";
 
 type Props = {
@@ -49,7 +50,7 @@ function BusinessCard({ business, selected }: BusinessCardProps) {
 }
 
 /**
- * Everything that dynamically updates when the carousel buttons are interacted with; i.e. product name and description, founder section, product section, and purchase link. Uses cosmic to be able to change dynamic values including images, text and links. Receives all businesses from the cosmic marketplace-data.ts connection
+ * Everything that dynamically updates when the carousel buttons are interacted with; i.e. product name and description, founder section, product section, and purchase button. Uses cosmic to be able to change dynamic values including images, text and links. Receives all businesses from the cosmic marketplace-data.ts connection
  * @param param0 all the businesses
  * @returns 
  */
@@ -200,9 +201,26 @@ export default function MarketplaceContent({ businesses, initialSlug, children }
             >
               {selectedBusiness.productName}
             </h2>
-            <p className="mt-6 sm:mt-0 min-w-0 max-w-prose text-[clamp(1rem,1.5vw,1.25rem)] whitespace-pre-line wrap-anywhere leading-relaxed sm:col-start-2 sm:row-start-2">
-              {selectedBusiness.productDescription}
-            </p>
+            <div className="mt-6 min-w-0 max-w-prose sm:mt-0 sm:col-start-2 sm:row-start-2">
+              <p className="text-[clamp(1rem,1.5vw,1.25rem)] whitespace-pre-line wrap-anywhere leading-relaxed">
+                {selectedBusiness.productDescription}
+              </p>
+              {/* Purchase CTA lives with the description so it stays beside the product copy */}
+              <div className="mt-6">
+                {selectedBusiness.purchaseUrl ? (
+                  <a
+                    href={selectedBusiness.purchaseUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={accentButton}
+                  >
+                    Purchase Now
+                  </a>
+                ) : (
+                  <p className="text-sm text-neutral-600">Purchase link coming soon.</p>
+                )}
+              </div>
+            </div>
           </div>
           <div className="relative overflow-hidden mx-auto flex aspect-square w-full max-w-xs sm:mx-0 sm:row-start-2 sm:col-start-1 sm:max-w-[32rem] items-center justify-center rounded-2xl bg-neutral-200 text-sm text-neutral-500">
             {selectedBusiness.productImage? (
@@ -218,35 +236,6 @@ export default function MarketplaceContent({ businesses, initialSlug, children }
                   Product image coming soon
                 </span>
               )}
-          </div>
-        </div>
-      </section>
-
-      <section
-        aria-labelledby="marketplace-purchase"
-        className="bg-yep-navy text-white"
-      >
-        <div className="mx-auto grid max-w-7xl items-center gap-5 px-[clamp(1rem,4.167vw,3.75rem)] py-[clamp(2rem,4vw,3rem)] sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] sm:gap-8">
-          <div className="flex flex-wrap items-center gap-3 sm:block">
-            <h2
-              id="marketplace-purchase"
-              className="text-[clamp(1.125rem,5vw,1.875rem)] sm:text-[clamp(1.875rem,4vw,3.25rem)] font-bold leading-tight tracking-tight"
-            >
-              Want to purchase?
-            </h2>
-            {selectedBusiness.purchaseUrl ? (
-              <a
-                href={selectedBusiness.purchaseUrl}
-                className="sm:mt-6 inline-flex min-h-11 items-center justify-center rounded-2xl bg-yep-yellow px-3 py-2 text-base sm:px-8 sm:py-3 sm:text-2xl font-bold text-yep-navy underline underline-offset-4 transition-colors hover:bg-yep-gold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none md:text-[clamp(1.875rem,2.5vw,2.125rem)]"
-              >
-                Click here.
-              </a>
-            ) : (
-              <p className="sm:mt-6">Purchase link coming soon.</p>
-            )}
-          </div>
-          <div className="flex aspect-[4/3] w-full max-w-[clamp(9rem,25vw,15rem)] justify-self-center sm:justify-self-end items-center justify-center rounded-2xl bg-neutral-100 text-sm text-neutral-500">
-            Product image
           </div>
         </div>
       </section>
