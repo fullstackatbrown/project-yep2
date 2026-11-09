@@ -18,22 +18,24 @@ export default async function Page({ searchParams }: PageProps<"/marketplace">) 
 
   return (
     <div className="bg-white text-yep-ink">
-      <MarketplaceContent businesses={businesses} initialSlug={initialSlug}>
-        <section
-          aria-labelledby="marketplace-heading"
-          className="mx-auto max-w-7xl px-4 pb-6 pt-8 text-center"
+      <section
+        aria-labelledby="marketplace-heading"
+        className="mx-auto max-w-7xl px-4 pb-8 pt-12 text-center md:px-12 md:pb-12 md:pt-16"
+      >
+        <h1
+          id="marketplace-heading"
+          className="text-3xl font-bold tracking-tight md:text-5xl"
         >
-          <h1
-            id="marketplace-heading"
-            className="text-[clamp(1.875rem,4.5vw,3rem)] font-bold leading-tight tracking-tight"
-          >
-            Student Business Marketplace
-          </h1>
-          <p className="mx-auto mt-4 max-w-prose text-[clamp(1rem,1.4vw,1.125rem)] leading-relaxed">
-            Lorem ipsum dolor sit amet, consectetur.
-          </p>
-        </section>
-      </MarketplaceContent>
+          Student Business Marketplace
+        </h1>
+        <p className="mx-auto mt-4 max-w-prose leading-relaxed">
+          Lorem ipsum dolor sit amet, consectetur.
+        </p>
+      </section>
+      <MarketplaceContent
+        businesses={businesses}
+        initialSlug={initialSlug}
+      />
     </div>
   );
 }
