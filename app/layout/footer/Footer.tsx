@@ -2,7 +2,6 @@ import ContactForm from "./ContactForm";
 import { CONTACT } from "../shared/nav-links";
 
 // "Get in touch" form + footer bar. Appears at the bottom of every page (it's mounted in app/layout.tsx).
-// TODO: update the contact email once the team finalizes forms
 export default function Footer() {
   return (
     <>
