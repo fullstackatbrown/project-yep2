@@ -7,6 +7,8 @@ import styles from "./carousel.module.css";
 type Props = {
   businesses: MarketplaceBusiness[];
   children: ReactNode;
+  // slug of the business to show first; falls back to the first business
+  initialSlug?: string;
 };
 
 type BusinessCardProps = {
@@ -51,11 +53,13 @@ function BusinessCard({ business, selected }: BusinessCardProps) {
  * @param param0 all the businesses
  * @returns 
  */
-export default function MarketplaceContent({ businesses, children }: Props) {
-  const [position, setPosition] = useState(0);
+export default function MarketplaceContent({ businesses, initialSlug, children }: Props) {
+  const [position, setPosition] = useState(() =>
+    Math.max(0, businesses.findIndex((business) => business.slug === initialSlug))
+  );
   const [direction, setDirection] = useState<-1 | 1>();
   const count = businesses.length;
-
+  
   // set the view to include the entireity of the marketplace header section persisting through vertical window resize
   const openingRef = useRef<HTMLDivElement>(null);
   const [openingHeight, setOpeningHeight] = useState(0);

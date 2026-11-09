@@ -1,15 +1,23 @@
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
+import { accentButton, primaryButton } from "./layout/shared/buttons";
+import brownLogo from "@/public/universities/brown.png";
+import yaleLogo from "@/public/universities/yale.png";
+import ucsdLogo from "@/public/universities/ucsd.png";
+import unswLogo from "@/public/universities/unsw.png";
+import stanfordLogo from "@/public/universities/stanford.png";
 
 const programs = [
   {
     title: "YEP 1.0",
-    description: "description description description description",
+    description:
+      "A 5–7 week after-school program where high schoolers learn the entrepreneurial process and build and pitch their own business ideas.",
     image: "", // e.g. "/programs/yep-1.jpg" from /public
   },
   {
     title: "YEP 2.0",
-    description: "description description description description",
+    description:
+      "For YEP 1.0 alumni: take your venture to the next level with continued mentorship from Brown students.",
     image: "",
   },
   {
@@ -19,13 +27,32 @@ const programs = [
   },
 ];
 
+const stats = [
+  { value: "17+", label: "high schools in partnership" },
+  { value: "115+", label: "high school entrepreneurs each year" },
+  { value: "$1k+", label: "grants invested in students' businesses" },
+];
+
+// YEP National chapters. To add one: put the file in public/universities/, import it above,
+// and add an entry here. Set logo to null to show the name as text instead.
+const universities: { name: string; logo: StaticImageData | null }[] = [
+  { name: "Brown University", logo: brownLogo },
+  { name: "Yale University", logo: yaleLogo },
+  { name: "UC San Diego", logo: ucsdLogo },
+  { name: "UNSW Sydney", logo: unswLogo },
+  { name: "Stanford University", logo: stanfordLogo },
+];
+
 const heroImage = ""; // e.g. "/hero.jpg" from /public
+
+// Same content width + side padding as the Header, Footer and ContactForm.
+const container = "mx-auto max-w-7xl px-4 md:px-12";
 
 export default function Home() {
   return (
     <div>
       {/* Hero */}
-      <section className="relative flex min-h-[80vh] items-end overflow-hidden bg-neutral-100">
+      <section className="relative flex min-h-[65vh] items-end overflow-hidden bg-neutral-100">
         {heroImage && (
           <Image
             src={heroImage}
@@ -37,71 +64,55 @@ export default function Home() {
           />
         )}
 
-        <div className="relative z-10 px-8 pb-12 md:px-16 md:pb-16">
-          <h1 className="max-w-2xl text-6xl font-light leading-tight text-black md:text-6xl">
+        <div className={`relative z-10 w-full pb-12 md:pb-16 ${container}`}>
+          <h1 className="max-w-2xl text-3xl font-light leading-tight text-yep-ink md:text-5xl">
             Support the next generation of entrepreneurs.
           </h1>
-          <Link
-            href="/applications"
-            className="mt-6 inline-block rounded bg-[#FAE768] px-5 py-2 text-xs font-medium uppercase tracking-wide text-black transition-colors hover:bg-[#f5dc45]"
-          >
+          <Link href="/applications" className={`mt-6 ${accentButton}`}>
             Join Today
           </Link>
         </div>
       </section>
 
-      {/* Who We Are section */}
-      <section>
-        <div className="flex flex-row items-start justify-center bg-white px-16 py-24">
-          <div className="flex basis-1/5 items-center justify-center">
-            <div className="flex w-max flex-col items-center">
-              <h2 className="w-full text-center text-3xl text-black">
-                Who We Are
-              </h2>
-              <button className="w-full rounded bg-[#FAE768] text-xl text-black">
-                Learn More
-              </button>
-            </div>
+      {/* Who We Are */}
+      <section className="py-12 md:py-16">
+        <div className={`flex flex-col gap-8 md:flex-row md:items-start md:gap-12 ${container}`}>
+          <div className="flex shrink-0 flex-col items-start gap-3 md:basis-1/5 md:items-center">
+            <h2 className="text-lg text-yep-ink">
+              Who We Are
+            </h2>
+            <Link href="/about" className={accentButton}>
+              Learn More
+            </Link>
           </div>
-          <div className="basis-4/5">
-            <p className="bg-[#FFFFFF] text-6xl text-black">
-              Lorem ipsum dolor sit amet consectetur adipiscing elit atque.
-              Voluptas corrupti fuga eiusmod nostrud eiusmod id cillum qui
-              deserunt fugiat occaecat assumenda.
-            </p>
-          </div>
+          <p className="text-2xl font-bold leading-tight text-yep-ink md:basis-4/5 md:text-4xl">
+            Lorem ipsum <span className="text-yep-navy">dolor sit amet</span>{" "}
+            consectetur adipiscing elit atque. Voluptas corrupti fuga eiusmod
+            nostrud <span className="text-yep-yellow">eiusmod</span> id cillum
+            qui deserunt fugiat occaecat assumenda.
+          </p>
         </div>
       </section>
 
       {/* Stats */}
-      <div className="flex justify-center bg-gradient-to-r from-white to-[#FAE768] p-12 text-center">
-        <div className="px-[3%]">
-          <p className="text-8xl text-[#001D5C]">17+</p>
-          <p className="text-2xl text-black">high schools in partnership</p>
+      <section className="bg-linear-to-r from-white to-yep-yellow-300 py-12 md:py-16">
+        <div className={`grid grid-cols-1 gap-10 text-center md:grid-cols-3 ${container}`}>
+          {stats.map((stat) => (
+            <div key={stat.label}>
+              <p className="text-5xl text-yep-navy md:text-6xl">{stat.value}</p>
+              <p className="mt-2 text-lg text-yep-ink md:text-xl">{stat.label}</p>
+            </div>
+          ))}
         </div>
+      </section>
 
-        <div className="px-[3%]">
-          <p className="text-8xl text-[#001D5C]">115+</p>
-          <p className="text-2xl text-black">
-            high school entrepreneurs each year
-          </p>
-        </div>
-
-        <div className="px-[3%]">
-          <p className="text-8xl text-[#001D5C]">$1k+</p>
-          <p className="text-2xl text-black">
-            grants invested in students&apos; businesses
-          </p>
-        </div>
-      </div>
-
-      {/* Programs section */}
-      <section id="programs" className="px-8 py-16 md:py-24">
-        <div className="mx-auto max-w-6xl">
+      {/* Programs */}
+      <section id="programs" className="py-12 md:py-16">
+        <div className={container}>
           <div className="grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-8">
             {programs.map((program) => (
               <article key={program.title}>
-                <div className="relative aspect-[12/13] w-full overflow-hidden rounded-2xl bg-neutral-100">
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-neutral-100">
                   {program.image && (
                     <Image
                       src={program.image}
@@ -113,11 +124,11 @@ export default function Home() {
                   )}
                 </div>
 
-                <h3 className="mt-6 text-3xl font-bold uppercase tracking-tight text-black md:text-4xl">
+                <h3 className="mt-6 text-xl font-bold uppercase tracking-tight text-yep-ink md:text-2xl">
                   {program.title}
                 </h3>
 
-                <p className="mt-3 max-w-xs text-lg leading-snug text-neutral-800">
+                <p className="mt-3 max-w-xs text-base leading-snug text-yep-ink">
                   {program.description}
                 </p>
               </article>
@@ -125,14 +136,61 @@ export default function Home() {
           </div>
 
           <div className="mt-12 flex justify-center">
-            {/* TODO: confirm destination route */}
-            <Link
-              href="#"
-              className="rounded-md bg-[#0A1F5C] px-6 py-2 text-sm font-medium uppercase tracking-wide text-white transition-colors hover:bg-[#13307F]"
-            >
+            <Link href="/applications" className={primaryButton}>
               Our Programs
             </Link>
           </div>
+        </div>
+      </section>
+
+      {/* YEP National: logos slide by continuously, like a conveyor belt */}
+      <section
+        aria-labelledby="yep-national-heading"
+        className="overflow-hidden bg-white bg-[radial-gradient(ellipse_at_center,var(--color-yep-yellow-300),transparent_70%)] py-12 md:py-16"
+      >
+        <h2 id="yep-national-heading" className="sr-only">
+          YEP National chapters
+        </h2>
+
+        <div className="[mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+          {/* Two identical copies of the logos sliding by -50% lands copy 2 exactly where copy 1 began
+              A css animation can't be inifinite as it will jump back to the beginning,
+              so the loop repeated on 2 copies. */}
+          <div className="flex w-max animate-marquee motion-reduce:animate-none">
+            {[false, true].map((isCopy) => (
+              <ul
+                key={String(isCopy)}
+                aria-hidden={isCopy || undefined}
+                className="flex shrink-0 items-center"
+              >
+                {universities.map((uni) => (
+                  // Spacing is padding (not gap) so both copies are exactly the same width.
+                  <li key={uni.name} className="flex h-12 items-center px-8 md:h-16 md:px-14">
+                    {uni.logo ? (
+                      <Image
+                        src={uni.logo}
+                        alt={isCopy ? "" : uni.name}
+                        sizes="240px"
+                        // multiply blends white logo backgrounds into the yellow glow
+                        className="h-full w-auto object-contain mix-blend-multiply"
+                      />
+                    ) : ( // if no logo, show the name as text instead
+                      <span className="whitespace-nowrap text-xl font-semibold text-yep-navy md:text-2xl">
+                        {uni.name}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-10 flex justify-center">
+          {/* TODO: confirm destination route */}
+          <Link href="#" className={primaryButton}>
+            YEP National
+          </Link>
         </div>
       </section>
     </div>
