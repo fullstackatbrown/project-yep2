@@ -1,7 +1,11 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { CONTACT } from "../shared/nav-links";
+
+// Pages whose design has no "Get in touch" section above the footer.
+const PAGES_WITHOUT_CONTACT_FORM = ["/team"];
 
 // Options for the "I am a..." dropdown. Confirm the list with the YEP team.
 const ROLES = [
@@ -17,6 +21,7 @@ const fieldClass =
   "w-full rounded-2xl border border-yep-ink bg-white px-5 py-3 text-base text-yep-ink placeholder:text-yep-ink/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-yep-navy";
 
 export default function ContactForm() {
+  const pathname = usePathname();
   const [opened, setOpened] = useState(false);
 
   /**
@@ -38,6 +43,8 @@ export default function ContactForm() {
     window.location.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setOpened(true);
   }
+
+  if (pathname && PAGES_WITHOUT_CONTACT_FORM.includes(pathname)) return null;
 
   return (
     <section aria-labelledby="contact-heading" className="bg-white">
