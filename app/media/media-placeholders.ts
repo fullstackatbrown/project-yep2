@@ -1,7 +1,7 @@
 import type { Album, Photo, StudentContact } from "./media-types";
 
-// Placeholder gallery content. Once these albums are actually in Cosmic, replace this file
-// with a fetch that maps Cosmic objects to these types, like app/marketplace/marketplace-data.ts.
+// Placeholder gallery content. media-data.ts shows these albums when Cosmic has no
+// "media-albums" objects yet (or can't be reached), so the page always has something to show.
 
 // Filter buttons in the Albums section, in display order ("All" is added automatically).
 export const categories = [
@@ -57,7 +57,7 @@ function placeholderPhotos(albumId: string, count: number): Photo[] {
   }));
 }
 
-export const albums: Album[] = [
+export const placeholderAlbums: Album[] = [
   {
     id: "student-marketplace",
     title: "[Student Marketplace]",

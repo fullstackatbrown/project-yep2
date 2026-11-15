@@ -27,3 +27,7 @@ Password: Fullstack2026
 ```
 
 Good luck!
+
+### Page-Specific Setup
+
+- Media / Gallery page: see `app/media/README.md` for its object types and how to add albums.
