@@ -237,15 +237,15 @@ export default function MarketplaceContent({ businesses, initialSlug, children }
         aria-labelledby="marketplace-product"
         className="bg-linear-to-br from-white to-yep-yellow md:bg-linear-to-r"
       >
-        <div className="mx-auto grid max-w-7xl items-start gap-y-10 px-4 py-14 md:px-12 sm:py-[clamp(2rem,5.5vw,5rem)] sm:grid-cols-2 sm:gap-x-[clamp(1.5rem,4.5vw,4rem)] sm:gap-y-6">
-          <div className="sm:contents">
+        <div className="mx-auto grid max-w-7xl items-center gap-y-10 px-4 py-14 md:px-12 sm:py-[clamp(2rem,5.5vw,5rem)] sm:grid-cols-2 sm:gap-x-[clamp(1.5rem,4.5vw,4rem)]">
+          <div className="min-w-0 sm:col-start-2 sm:row-start-1">
             <h2
               id="marketplace-product"
-              className="min-w-0 wrap-anywhere text-[clamp(1.875rem,3.5vw,2.75rem)] font-bold leading-tight tracking-tight row-start-1 sm:col-start-2"
+              className="min-w-0 wrap-anywhere text-[clamp(1.875rem,3.5vw,2.75rem)] font-bold leading-tight tracking-tight"
             >
               {selectedBusiness.productName}
             </h2>
-            <div className="mt-6 min-w-0 max-w-prose sm:mt-0 sm:col-start-2 sm:row-start-2">
+            <div className="mt-6 max-w-prose">
               <p className="text-[clamp(1rem,1.5vw,1.25rem)] whitespace-pre-line wrap-anywhere leading-relaxed">
                 {selectedBusiness.productDescription}
               </p>
@@ -266,7 +266,7 @@ export default function MarketplaceContent({ businesses, initialSlug, children }
               </div>
             </div>
           </div>
-          <div className="relative overflow-hidden mx-auto flex aspect-square w-full max-w-xs sm:mx-0 sm:row-start-2 sm:col-start-1 sm:max-w-[32rem] items-center justify-center rounded-2xl bg-neutral-200 text-sm text-neutral-500">
+          <div className="relative overflow-hidden mx-auto flex aspect-square w-full max-w-xs sm:mx-0 sm:row-start-1 sm:col-start-1 sm:max-w-[32rem] items-center justify-center rounded-2xl bg-neutral-200 text-sm text-neutral-500">
             {selectedBusiness.productImage? (
                 <Image
                   src={selectedBusiness.productImage.url}
