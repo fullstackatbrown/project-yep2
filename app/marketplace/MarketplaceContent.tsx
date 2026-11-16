@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from "react";
 import type { MarketplaceBusiness } from "./marketplace-types";
 import Image from "next/image";
+import DragTrack from "./DragTrack";
 import { accentButton } from "../layout/shared/buttons";
 import styles from "./carousel.module.css";
 
@@ -155,23 +156,28 @@ export default function MarketplaceContent({ businesses, initialSlug, children }
                 </span>
               </button>
 
-              <div
-                key={selectedIndex}
-                data-direction={direction}
-                className={`${styles.cards} flex items-start justify-center gap-[clamp(0.75rem,2vw,2rem)] overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_min(6%,3rem),black_calc(100%_-_min(6%,3rem)),transparent)]`}
-              >
-                {[-1, 0, 1].map((offset) => (
-                  <div
-                    key={offset}
-                    aria-hidden={offset !== 0}
-                    className={`w-[var(--card-width)] shrink-0 ${offset === 0 ? "" : "pt-[clamp(0.75rem,1.5vw,1rem)]"}`}
-                  >
-                    <BusinessCard
-                      business={businesses[businessIndex(position + offset)]}
-                      selected={offset === 0}
-                    />
-                  </div>
-                ))}
+              <div className={styles.cards} data-direction={direction}>
+                <DragTrack
+                  key={position}
+                  enabled={count > 1}
+                  onLand={(step) => {
+                    setDirection(undefined);
+                    setPosition((current) => current + step);
+                  }}
+                >
+                  {(previewStep) => [-1, 0, 1].map((offset) => (
+                    <div
+                      key={previewStep + offset}
+                      aria-hidden={offset !== 0}
+                      className={`w-[var(--card-width)] shrink-0 ${offset === 0 ? "" : "pt-[clamp(0.75rem,1.5vw,1rem)]"}`}
+                    >
+                      <BusinessCard
+                        business={businesses[businessIndex(position + previewStep + offset)]}
+                        selected={offset === 0}
+                      />
+                    </div>
+                  ))}
+                </DragTrack>
               </div>
 
               <button
