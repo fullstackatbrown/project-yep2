@@ -10,12 +10,14 @@ import stanfordLogo from "@/public/universities/stanford.png";
 const programs = [
   {
     title: "YEP 1.0",
-    description: "description description description description",
+    description:
+      "A 5–7 week after-school program where high schoolers learn the entrepreneurial process and build and pitch their own business ideas.",
     image: "", // e.g. "/programs/yep-1.jpg" from /public
   },
   {
     title: "YEP 2.0",
-    description: "description description description description",
+    description:
+      "For YEP 1.0 alumni: take your venture to the next level with continued mentorship from Brown students.",
     image: "",
   },
   {
@@ -50,7 +52,7 @@ export default function Home() {
   return (
     <div>
       {/* Hero */}
-      <section className="relative flex min-h-[80vh] items-end overflow-hidden bg-neutral-100">
+      <section className="relative flex min-h-[65vh] items-end overflow-hidden bg-neutral-100">
         {heroImage && (
           <Image
             src={heroImage}
@@ -63,7 +65,7 @@ export default function Home() {
         )}
 
         <div className={`relative z-10 w-full pb-12 md:pb-16 ${container}`}>
-          <h1 className="max-w-2xl text-4xl font-light leading-tight text-yep-ink md:text-6xl">
+          <h1 className="max-w-2xl text-3xl font-light leading-tight text-yep-ink md:text-5xl">
             Support the next generation of entrepreneurs.
           </h1>
           <Link href="/applications" className={`mt-6 ${accentButton}`}>
@@ -73,17 +75,17 @@ export default function Home() {
       </section>
 
       {/* Who We Are */}
-      <section className="py-16 md:py-24">
+      <section className="py-12 md:py-16">
         <div className={`flex flex-col gap-8 md:flex-row md:items-start md:gap-12 ${container}`}>
           <div className="flex shrink-0 flex-col items-start gap-3 md:basis-1/5 md:items-center">
-            <h2 className="text-lg text-yep-ink underline underline-offset-4">
+            <h2 className="text-lg text-yep-ink">
               Who We Are
             </h2>
             <Link href="/about" className={accentButton}>
               Learn More
             </Link>
           </div>
-          <p className="text-3xl font-bold leading-tight text-yep-ink md:basis-4/5 md:text-5xl">
+          <p className="text-2xl font-bold leading-tight text-yep-ink md:basis-4/5 md:text-4xl">
             Lorem ipsum <span className="text-yep-navy">dolor sit amet</span>{" "}
             consectetur adipiscing elit atque. Voluptas corrupti fuga eiusmod
             nostrud <span className="text-yep-yellow">eiusmod</span> id cillum
@@ -93,24 +95,24 @@ export default function Home() {
       </section>
 
       {/* Stats */}
-      <section className="bg-linear-to-r from-white to-yep-yellow-300 py-16 md:py-24">
+      <section className="bg-linear-to-r from-white to-yep-yellow-300 py-12 md:py-16">
         <div className={`grid grid-cols-1 gap-10 text-center md:grid-cols-3 ${container}`}>
           {stats.map((stat) => (
             <div key={stat.label}>
-              <p className="text-6xl text-yep-navy md:text-8xl">{stat.value}</p>
-              <p className="mt-2 text-xl text-yep-ink md:text-2xl">{stat.label}</p>
+              <p className="text-5xl text-yep-navy md:text-6xl">{stat.value}</p>
+              <p className="mt-2 text-lg text-yep-ink md:text-xl">{stat.label}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* Programs */}
-      <section id="programs" className="py-16 md:py-24">
+      <section id="programs" className="py-12 md:py-16">
         <div className={container}>
           <div className="grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-8">
             {programs.map((program) => (
               <article key={program.title}>
-                <div className="relative aspect-[12/13] w-full overflow-hidden rounded-2xl bg-neutral-100">
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-neutral-100">
                   {program.image && (
                     <Image
                       src={program.image}
@@ -122,11 +124,11 @@ export default function Home() {
                   )}
                 </div>
 
-                <h3 className="mt-6 text-2xl font-bold uppercase tracking-tight text-yep-ink md:text-3xl">
+                <h3 className="mt-6 text-xl font-bold uppercase tracking-tight text-yep-ink md:text-2xl">
                   {program.title}
                 </h3>
 
-                <p className="mt-3 max-w-xs text-lg leading-snug text-yep-ink">
+                <p className="mt-3 max-w-xs text-base leading-snug text-yep-ink">
                   {program.description}
                 </p>
               </article>
@@ -134,8 +136,7 @@ export default function Home() {
           </div>
 
           <div className="mt-12 flex justify-center">
-            {/* TODO: confirm destination route */}
-            <Link href="#" className={primaryButton}>
+            <Link href="/applications" className={primaryButton}>
               Our Programs
             </Link>
           </div>
@@ -145,7 +146,7 @@ export default function Home() {
       {/* YEP National: logos slide by continuously, like a conveyor belt */}
       <section
         aria-labelledby="yep-national-heading"
-        className="overflow-hidden bg-white bg-[radial-gradient(ellipse_at_center,var(--color-yep-yellow-300),transparent_70%)] py-16 md:py-24"
+        className="overflow-hidden bg-white bg-[radial-gradient(ellipse_at_center,var(--color-yep-yellow-300),transparent_70%)] py-12 md:py-16"
       >
         <h2 id="yep-national-heading" className="sr-only">
           YEP National chapters
@@ -164,7 +165,7 @@ export default function Home() {
               >
                 {universities.map((uni) => (
                   // Spacing is padding (not gap) so both copies are exactly the same width.
-                  <li key={uni.name} className="flex h-16 items-center px-8 md:h-24 md:px-14">
+                  <li key={uni.name} className="flex h-12 items-center px-8 md:h-16 md:px-14">
                     {uni.logo ? (
                       <Image
                         src={uni.logo}
@@ -174,7 +175,7 @@ export default function Home() {
                         className="h-full w-auto object-contain mix-blend-multiply"
                       />
                     ) : ( // if no logo, show the name as text instead
-                      <span className="whitespace-nowrap text-2xl font-semibold text-yep-navy md:text-4xl">
+                      <span className="whitespace-nowrap text-xl font-semibold text-yep-navy md:text-2xl">
                         {uni.name}
                       </span>
                     )}

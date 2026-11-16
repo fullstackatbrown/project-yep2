@@ -1,0 +1,91 @@
+/*
+data-direction: 1, to the right; -1, to the left
+Set 8px away from main
+*/
+.cards[data-direction="1"] {
+  --entry-offset: 0.5rem;
+}
+
+.cards[data-direction="-1"] {
+  --entry-offset: -0.5rem;
+}
+
+/*
+When the wrapper has a direction, animate the card inside it
+*/
+@media (prefers-reduced-motion: no-preference) {
+  .cards[data-direction] .card {
+    animation: enter 280ms ease-out;
+  }
+}
+
+@keyframes enter {
+  from {
+    transform: translateX(var(--entry-offset));
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.businessGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.75rem, 3vw, 1.5rem);
+  max-width: 46rem;
+  margin: 0 auto 1.5rem;
+  padding: 0.5rem 1rem;
+}
+
+.tile {
+  grid-column: span 2;
+  cursor: pointer;
+}
+
+.tile[aria-pressed="true"] {
+  outline: 3px solid var(--color-yep-navy);
+  outline-offset: 1px;
+}
+
+.tile:focus-visible {
+  outline: 3px dashed var(--color-yep-navy);
+  outline-offset: 4px;
+}
+
+.desktopOnly {
+  display: none;
+}
+
+@media (width < 560px) {
+  .tile:last-child:nth-child(odd) {
+    grid-column: 2 / span 2;
+  }
+}
+
+@media (min-width: 560px) {
+  .businessGrid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  /* Center a pair, or split the final four into two centered pairs. */
+  .tile:nth-child(3n + 1):nth-last-child(2),
+  .tile:nth-child(3n + 1):nth-last-child(4),
+  .tile:nth-child(3n):nth-last-child(2) {
+    grid-column: 2 / span 2;
+  }
+
+  .tile:only-child {
+    grid-column: 3 / span 2;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 600px) {
+  .businessGrid,
+  .gridChevron {
+    display: none;
+  }
+
+  .desktopOnly {
+    display: block;
+  }
+}
