@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { CONTACT } from "../shared/nav-links";
+import styles from "./ContactForm.module.css";
 import { openEmailDraft } from "./open-email-draft";
 
 type NewsletterStatus = "idle" | "saving" | "saved" | "failed";
@@ -26,6 +27,7 @@ const fieldClass =
 export default function ContactForm() {
   const pathname = usePathname();
   const [opened, setOpened] = useState(false);
+  const isApplications = pathname === "/applications";
   const [newsletterStatus, setNewsletterStatus] = useState<NewsletterStatus>("idle");
 
   async function joinNewsletter(signup: { email: string; name: string; role: string }) {
@@ -76,14 +78,22 @@ export default function ContactForm() {
   if (pathname && PAGES_WITHOUT_CONTACT_FORM.includes(pathname)) return null;
 
   return (
-    <section aria-labelledby="contact-heading" className="bg-white">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 md:grid-cols-[1fr_2fr] md:px-12 md:py-24">
-        <h2
-          id="contact-heading"
-          className="text-3xl font-bold uppercase tracking-tight text-yep-ink md:text-right md:text-4xl lg:pr-16"
-        >
-          Get in touch!
-        </h2>
+    <section aria-labelledby="contact-heading" className={`bg-white ${isApplications ? styles.applications : ""}`}>
+      <div className={`mx-auto grid max-w-7xl gap-8 px-4 py-16 md:grid-cols-[1fr_2fr] md:px-12 md:py-24 ${isApplications ? styles.content : ""}`}>
+        <div>
+          <h2
+            id="contact-heading"
+            className="text-3xl font-bold uppercase tracking-tight text-yep-ink md:text-right md:text-4xl lg:pr-16"
+          >
+            Get in touch!
+          </h2>
+          {isApplications && (
+            <div className={styles.description}>
+              <p>Please email us with any questions at <a href="mailto:pvd.outreach@yepprogram.org">pvd.outreach@yepprogram.org</a>.</p>
+              <p>If you would like to join our mailing list for more updates and monthly newsletters, please fill out our contact form!</p>
+            </div>
+          )}
+        </div>
 
         <form onSubmit={handleSubmit} className="flex max-w-3xl flex-col gap-4">
           {/* Labels are visually hidden because the design uses placeholder text,
