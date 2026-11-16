@@ -1,152 +1,145 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import TeamDirectory, { type Member } from "./TeamDirectory";
+import TeamDirectory from "./TeamDirectory";
+import { getTeamPage, getTeamRoster } from "./team-data";
 
 export const metadata: Metadata = { title: "Meet the Team | YEP!" };
+
+// Re-fetch from Cosmic at most once a minute, so edits in the dashboard show up quickly
+// without hitting Cosmic on every visit.
+export const revalidate = 60;
+
+/*
+ * Team page. Sections, top to bottom:
+ *   1. Hero           title + group photo
+ *   2. Leadership     the leaders' cards (hidden if there are none)
+ *   3. Our teams      filter pills + member grid -> TeamDirectory.tsx (the interactive part)
+ *   4. Call to action "Want to join the team?"
+ *
+ * Content comes from Cosmic (see team-data.ts, and app/team/README.md for the fields):
+ *   - "team-members" objects: everyone on the page; a "leadership" switch puts them in section 2
+ *   - "team-page" object:     the group photo and its caption
+ * Until anything is published on Cosmic, the page shows placeholders.
+ */
 
 // Same content width + side padding as the Header, Footer and other pages.
 const container = "mx-auto max-w-7xl px-4 md:px-12";
 const sectionHeading = "text-2xl font-semibold leading-tight tracking-tight text-[#1b2a6b] md:text-3xl";
 
-// ---- Page content: edit these to update the page -------------------------------------
-
-const groupPhoto = {
-  src: "", // e.g. "/team/group-2025.jpg" from /public
-  alt: "The YEP student team",
-  caption: "Group Photo of our YEP Team, <Insert Date Here>",
-};
-
-const leaders = [
-  {
-    name: "Name",
-    role: "Co-President",
-    bio: "Nice to meet ya’ll! I’m the Co-President of YEP",
-    photo: "",
-  },
-  {
-    name: "Name",
-    role: "Co-President",
-    bio: "Nice to meet ya’ll! I’m the Co-President of YEP",
-    photo: "",
-  },
-];
-
-// The filter pills, in order. Each member's `team` must match one of these exactly.
-const TEAMS = ["[Team 1]", "[Team 2]", "[Team 3]", "[Team 4]", "[Team 5]", "[Team 6]"];
-
-const members: Member[] = [
-  { name: "[Name]", role: "[Team 1] Director", team: "[Team 1]", classYear: "[YY]", photo: "" },
-  { name: "[Name]", role: "[Team 1] Director", team: "[Team 1]", classYear: "[YY]", photo: "" },
-  { name: "[Name]", role: "[Team 2] Director", team: "[Team 2]", classYear: "[YY]", photo: "" },
-  { name: "[Name]", role: "[Team 2] Director", team: "[Team 2]", classYear: "[YY]", photo: "" },
-  { name: "[Name]", role: "[Team 3] Director", team: "[Team 3]", classYear: "[YY]", photo: "" },
-  { name: "[Name]", role: "[Team 3] Director", team: "[Team 3]", classYear: "[YY]", photo: "" },
-  { name: "[Name]", role: "[Team 4] Director", team: "[Team 4]", classYear: "[YY]", photo: "" },
-  { name: "[Name]", role: "[Team 4] Director", team: "[Team 4]", classYear: "[YY]", photo: "" },
-  { name: "[Name]", role: "[Team 5] Director", team: "[Team 5]", classYear: "[YY]", photo: "" },
-  { name: "[Name]", role: "[Team 5] Director", team: "[Team 5]", classYear: "[YY]", photo: "" },
-  { name: "[Name]", role: "[Team 6] Director", team: "[Team 6]", classYear: "[YY]", photo: "" },
-  { name: "[Name]", role: "[Team 6] Director", team: "[Team 6]", classYear: "[YY]", photo: "" },
-];
-
 // TODO: confirm where Brown students apply to join the team.
 const TEAM_APPLICATION_HREF = "/applications";
 
-// ---------------------------------------------------------------------------------------
+const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 
-export default function Page() {
+/** "Our six teams", "Our one team", or just "Our team" when no member has a team yet. */
+function teamsHeading(count: number): string {
+  if (count === 0) return "Our team";
+  return `Our ${NUMBER_WORDS[count] ?? count} ${count === 1 ? "team" : "teams"}`;
+}
+
+export default async function Page() {
+  // Both requests run at the same time
+  const [{ leaders, members, teams }, { groupPhoto, groupPhotoCaption }] = await Promise.all([
+    getTeamRoster(),
+    getTeamPage(),
+  ]);
+
   return (
     // bg-white keeps the page white even if the visitor's OS is in dark mode.
     // Font is Inter, inherited from the root layout.
     <div className="bg-white">
       {/* Hero: title + group photo */}
-      <section aria-labelledby="team-heading" className="pb-16 pt-12 text-center md:pb-24 md:pt-16">
+      <section aria-labelledby="team-heading" className="pb-12 pt-10 text-center sm:pb-16 sm:pt-12 md:pb-24 md:pt-16">
         <div className={container}>
           <p className="text-sm font-semibold leading-none tracking-[0.08em] text-[#1b2a6b] md:text-base">
             Our Team
           </p>
           <h1
             id="team-heading"
-            className="mt-3 text-3xl font-semibold leading-[1.15] tracking-tight text-[#1b2a6b] md:mt-4 md:text-5xl"
+            className="mt-3 text-balance text-[28px] font-semibold leading-[1.15] tracking-tight text-[#1b2a6b] sm:text-4xl md:mt-4 md:text-5xl"
           >
             Meet the Students Behind YEP
           </h1>
 
-          <figure className="mt-10 md:mt-14">
-            <div className="relative aspect-[3/2] overflow-hidden rounded-2xl sm:aspect-[1255/347]">
-              {groupPhoto.src ? (
+          <figure className="mt-8 sm:mt-10 md:mt-14">
+            <div className="relative aspect-[3/2] overflow-hidden rounded-xl sm:aspect-[2/1] sm:rounded-2xl lg:aspect-[1255/347]">
+              {groupPhoto ? (
                 <Image
-                  src={groupPhoto.src}
+                  src={groupPhoto.url}
                   alt={groupPhoto.alt}
                   fill
                   priority
-                  sizes="(min-width: 1280px) 1184px, 100vw"
+                  sizes="(min-width: 1280px) 1184px, calc(100vw - 32px)"
                   className="object-cover"
                 />
               ) : (
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-[#e0e0e0] bg-[conic-gradient(#dcdcdc_25%,transparent_0_50%,#dcdcdc_0_75%,transparent_0)] bg-size-[156px_156px]"
+                  className="absolute inset-0 bg-[#e0e0e0] bg-[conic-gradient(#dcdcdc_25%,transparent_0_50%,#dcdcdc_0_75%,transparent_0)] bg-size-[78px_78px] md:bg-size-[156px_156px]"
                 />
               )}
             </div>
-            <figcaption className="mt-4 text-sm text-[#3a3a44] md:mt-5 md:text-base">
-              {groupPhoto.caption}
+            <figcaption className="mt-3 text-pretty text-[13px] text-[#3a3a44] sm:mt-4 sm:text-sm md:mt-5 md:text-base">
+              {groupPhotoCaption}
             </figcaption>
           </figure>
         </div>
       </section>
 
       {/* Leadership */}
-      <section aria-labelledby="leadership-heading" className="bg-yep-cream py-16 md:py-24">
-        <div className={container}>
-          <h2 id="leadership-heading" className={sectionHeading}>
-            Leadership
-          </h2>
+      {leaders.length > 0 && (
+        <section aria-labelledby="leadership-heading" className="bg-yep-cream py-12 sm:py-16 md:py-24">
+          <div className={container}>
+            <h2 id="leadership-heading" className={sectionHeading}>
+              Leadership
+            </h2>
 
-          <ul className="mt-8 grid gap-6 md:mt-10 lg:grid-cols-2 lg:gap-8">
-            {leaders.map((leader, i) => (
-              <li
-                key={`${leader.name}-${i}`}
-                className="flex flex-col gap-5 rounded-2xl bg-[#fff4c2] p-6 sm:flex-row sm:items-center sm:gap-6 xl:px-8"
-              >
-                <div className="relative aspect-[184/161] w-28 shrink-0 overflow-hidden rounded-[22px] border-[3px] border-yep-dark-yellow xl:w-32">
-                  {leader.photo ? (
-                    <Image src={leader.photo} alt={leader.name} fill sizes="128px" className="object-cover" />
-                  ) : (
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-[#c1c1c1] bg-[conic-gradient(#bebebe_25%,transparent_0_50%,#bebebe_0_75%,transparent_0)] bg-size-[18px_18px]"
-                    />
-                  )}
-                </div>
+            <ul className="mt-6 grid gap-4 sm:mt-8 sm:gap-6 md:mt-10 lg:grid-cols-2 lg:gap-8">
+              {leaders.map((leader) => (
+                <li
+                  key={leader.id}
+                  className="flex items-center gap-4 rounded-2xl bg-[#fff4c2] p-4 sm:gap-6 sm:p-6 xl:px-8"
+                >
+                  <div className="relative aspect-[184/161] w-24 shrink-0 overflow-hidden rounded-[18px] border-[3px] border-yep-dark-yellow sm:w-28 sm:rounded-[22px] xl:w-32">
+                    {leader.photo ? (
+                      <Image src={leader.photo.url} alt={leader.photo.alt} fill sizes="128px" className="object-cover" />
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-[#c1c1c1] bg-[conic-gradient(#bebebe_25%,transparent_0_50%,#bebebe_0_75%,transparent_0)] bg-size-[18px_18px]"
+                      />
+                    )}
+                  </div>
 
-                <div className="text-black">
-                  <h3 className="text-lg font-bold leading-tight md:text-xl">{leader.name}</h3>
-                  <p className="mt-1 text-base leading-tight text-[#3a3a44] md:text-lg">{leader.role}</p>
-                  <p className="mt-3 text-sm leading-relaxed md:text-base">{leader.bio}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+                  <div className="min-w-0 text-black">
+                    <h3 className="text-lg font-bold leading-tight md:text-xl">{leader.name}</h3>
+                    {leader.role && (
+                      <p className="mt-1 text-sm leading-tight text-[#3a3a44] sm:text-base md:text-lg">{leader.role}</p>
+                    )}
+                    {leader.bio && <p className="mt-2 text-sm leading-relaxed sm:mt-3 md:text-base">{leader.bio}</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {/* Teams: filter pills + member grid */}
-      <section aria-labelledby="teams-heading" className="pt-16 md:pt-24">
+      <section aria-labelledby="teams-heading" className="pt-12 sm:pt-16 md:pt-24">
         <div className={container}>
           <h2 id="teams-heading" className={sectionHeading}>
-            Our six teams
+            {teamsHeading(teams.length)}
           </h2>
-          <TeamDirectory teams={TEAMS} members={members} />
+          <TeamDirectory teams={teams} members={members} />
         </div>
       </section>
 
       {/* Recruiting call to action */}
-      <section aria-labelledby="join-heading" className="pb-16 pt-20 md:pb-24 md:pt-28">
+      <section aria-labelledby="join-heading" className="pb-12 pt-16 sm:pb-16 sm:pt-20 md:pb-24 md:pt-28">
         <div className={container}>
-          <div className="flex flex-col items-start gap-6 rounded-2xl bg-yep-dark-yellow px-6 py-8 md:flex-row md:items-center md:justify-between md:px-12 md:py-12">
+          <div className="flex flex-col items-start gap-5 rounded-2xl bg-yep-dark-yellow px-5 py-7 sm:gap-6 sm:px-8 sm:py-8 md:flex-row md:items-center md:justify-between md:px-10 md:py-10 lg:px-12 lg:py-12">
             <div>
               <h2 id="join-heading" className={sectionHeading}>
                 Want to join the team?
@@ -157,7 +150,7 @@ export default function Page() {
             </div>
             <Link
               href={TEAM_APPLICATION_HREF}
-              className="shrink-0 rounded-[10px] bg-[#1b2a6b] px-5 py-2.5 text-[13px] font-bold uppercase tracking-[0.06em] text-white transition hover:-translate-y-0.5 hover:bg-[#13205a] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b2a6b]"
+              className="w-full shrink-0 rounded-[10px] text-center sm:w-auto bg-[#1b2a6b] px-5 py-3 text-[13px] sm:py-2.5 font-bold uppercase tracking-[0.06em] text-white transition hover:-translate-y-0.5 hover:bg-[#13205a] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b2a6b]"
             >
               Apply to the team
             </Link>
