@@ -3,9 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { accentButton, outlineButton, primaryButton } from "../layout/shared/buttons";
 import GalleryContent from "./GalleryContent";
-import { albums, categories } from "./media-data";
+import { getAlbums, getMediaPage } from "./media-data";
+import { categories } from "./media-placeholders";
 
 export const metadata: Metadata = { title: "Media / Gallery | YEP!" };
+
+// Re-fetch from Cosmic at most once a minute, so edits in the dashboard show up quickly
+// without hitting Cosmic on every visit.
+export const revalidate = 60;
 
 /*
  * Media & Gallery page. Sections, top to bottom:
@@ -14,33 +19,25 @@ export const metadata: Metadata = { title: "Media / Gallery | YEP!" };
  *   3. Albums + "Now viewing" photo grid    -> GalleryContent.tsx (the interactive part)
  *   4. Call to action  Join Today / Follow on Instagram
  *
- * To change the albums and photos, we can easily edit media-data.ts, rather than 
- * editing the JSX logic here. 
+ * All content comes from Cosmic (see media-data.ts, and app/media/README.md for the fields):
+ *   - "media-page" object:   hero photo, featured video, Instagram link
+ *   - "media-albums" objects: the albums and their photos
+ * Anything not filled in on Cosmic falls back to a placeholder.
  */
-
-
-// Photo on the right side of the hero section, e.g. "/media/hero.jpg" (file in /public). Empty shows a placeholder.
-const heroImage = "";
-
-// Set embedUrl to a YouTube/Vimeo embed link (e.g. "https://www.youtube.com/embed/<id>") to replace the placeholder.
-const featuredVideo = {
-  embedUrl: "",
-  title: "<Insert Title of Video Here>",
-  description:
-    "Photos and videos from our programs, workshops, marketplaces, and the businesses our students build.",
-};
-
-const instagramUrl = "#"; // TODO: YEP Instagram link
 
 // Same content width + side padding as the Header, Footer and home page.
 const container = "mx-auto max-w-7xl px-4 md:px-12";
 
-export default function Page() {
+export default async function Page() {
+  // Both requests run at the same time
+  const [albums, mediaPage] = await Promise.all([getAlbums(), getMediaPage()]);
+  const { heroImage, video, instagramUrl } = mediaPage;
+
   return (
     <div className="bg-white text-yep-ink">
       {/* 1. Hero */}
-      <section aria-labelledby="media-heading" className="py-16 md:py-24">
-        <div className={`grid items-center gap-12 md:grid-cols-[3fr_2fr] md:gap-16 ${container}`}>
+      <section aria-labelledby="media-heading" className="py-10 md:py-24">
+        <div className={`grid items-center gap-10 md:grid-cols-[3fr_2fr] md:gap-16 ${container}`}>
           <div>
             <p className="text-xs font-medium uppercase tracking-widest text-yep-navy">Media &amp; Gallery</p>
             <h1 id="media-heading" className="mt-3 text-4xl font-bold tracking-tight text-yep-navy md:text-6xl">
@@ -49,11 +46,12 @@ export default function Page() {
             <p className="mt-4 max-w-sm leading-relaxed">
               Photos and videos from our programs, workshops, marketplaces, and the businesses our students build.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="#albums" className={accentButton}>
+            {/* Stacked full-width buttons on phones, side by side from `sm` up */}
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Link href="#albums" className={`${accentButton} text-center`}>
                 Browse Albums
               </Link>
-              <Link href="#featured-video" className={outlineButton}>
+              <Link href="#featured-video" className={`${outlineButton} text-center`}>
                 Watch the Recap
               </Link>
             </div>
@@ -64,7 +62,7 @@ export default function Page() {
           <div className="relative mx-auto w-full max-w-md md:max-w-none">
             <div className="relative aspect-21/20 w-full rotate-1 overflow-hidden rounded-xl bg-neutral-200 shadow-xl motion-reduce:rotate-0">
               {heroImage ? (
-                <Image src={heroImage} alt="" fill priority sizes="(min-width: 768px) 40vw, 100vw" className="object-cover" />
+                <Image src={heroImage.url} alt={heroImage.alt} fill priority sizes="(min-width: 768px) 40vw, 100vw" className="object-cover" />
               ) : (
                 <span className="absolute inset-0 flex items-center justify-center text-sm text-neutral-500">
                   Image
@@ -86,10 +84,10 @@ export default function Page() {
       <section id="featured-video" aria-labelledby="featured-video-heading" className="scroll-mt-24 bg-yep-cream py-14 md:py-20">
         <div className={`grid items-center gap-10 md:grid-cols-2 md:gap-16 ${container}`}>
           <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-neutral-200">
-            {featuredVideo.embedUrl ? (
+            {video.embedUrl ? (
               <iframe
-                src={featuredVideo.embedUrl}
-                title={featuredVideo.title}
+                src={video.embedUrl}
+                title={video.title}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
                 className="absolute inset-0 h-full w-full"
@@ -103,9 +101,9 @@ export default function Page() {
           <div>
             <p className="text-lg">Featured Video</p>
             <h2 id="featured-video-heading" className="mt-3 text-2xl md:text-3xl">
-              {featuredVideo.title}
+              {video.title}
             </h2>
-            <p className="mt-6 max-w-prose leading-relaxed">{featuredVideo.description}</p>
+            <p className="mt-6 max-w-prose leading-relaxed">{video.description}</p>
           </div>
         </div>
       </section>
@@ -114,20 +112,20 @@ export default function Page() {
       <GalleryContent albums={albums} categories={categories} />
 
       {/* 4. Call to action */}
-      <section aria-labelledby="media-cta-heading" className="py-16 md:py-24">
+      <section aria-labelledby="media-cta-heading" className="py-12 md:py-24">
         <div className={container}>
-          <div className="flex flex-col gap-6 rounded-3xl bg-yep-dark-yellow px-6 py-10 md:flex-row md:items-center md:justify-between md:px-12">
+          <div className="flex flex-col gap-6 rounded-3xl bg-yep-dark-yellow px-5 py-8 sm:px-6 sm:py-10 md:flex-row md:items-center md:justify-between md:px-12">
             <div>
               <h2 id="media-cta-heading" className="text-2xl font-bold tracking-tight text-yep-navy md:text-4xl">
                 Want to be in the next album?
               </h2>
               <p className="mt-2">Apply to a YEP program and start building your business with us.</p>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/applications" className={primaryButton}>
+            <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Link href="/applications" className={`${primaryButton} text-center`}>
                 Join Today
               </Link>
-              <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className={outlineButton}>
+              <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className={`${outlineButton} text-center`}>
                 Follow on Instagram
               </a>
             </div>

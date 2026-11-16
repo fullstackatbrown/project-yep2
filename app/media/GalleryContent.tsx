@@ -11,7 +11,10 @@
  *   - PhotoDialog          the enlarged photo view with previous/next buttons
  *   - GalleryContent       puts it all together and holds the state (filters, selected album, etc.)
  *
- * Data comes in as props from page.tsx; see media-types.ts for its shape.
+ * Data comes in as props from page.tsx (fetched from Cosmic); see media-types.ts for its shape.
+ *
+ * Mobile: filters scroll sideways in one row, the student contact card opens as a bottom sheet,
+ * and the enlarged view can be swiped left/right.
  */
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -38,9 +41,13 @@ const shapeStyle: Record<Photo["shape"], string> = {
   wide: "aspect-[4/3]",
 };
 
+// How far (px) a finger must move sideways in the enlarged view to count as a swipe.
+const SWIPE_DISTANCE = 50;
+
 // Shared look for the category filter buttons and the Year dropdown.
+// Taller on phones (min-h-10) so they're easy to tap; slimmer from md up.
 const pillBase =
-  "rounded-lg border-2 px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yep-navy motion-reduce:transition-none md:text-sm";
+  "min-h-10 rounded-lg border-2 px-3 py-1.5 text-sm font-medium md:min-h-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yep-navy motion-reduce:transition-none";
 
 // Square navy buttons used for previous/next in the enlarged photo view.
 const navButton =
@@ -103,15 +110,25 @@ type PhotoOrPlaceholderProps = {
   label: string;
   // Tells Next.js how wide the image is displayed so it can pick a good file size
   sizes: string;
+  // Show the whole photo (letterboxed) instead of cropping it to fill the box
+  contain?: boolean;
 };
 
 /**
  * Shows the image, or a labeled placeholder box while photos are still being collected.
  * The parent must be `relative` with a set size, since the image fills it.
  */
-function PhotoOrPlaceholder({ image, label, sizes }: PhotoOrPlaceholderProps) {
+function PhotoOrPlaceholder({ image, label, sizes, contain = false }: PhotoOrPlaceholderProps) {
   if (image) {
-    return <Image src={image.url} alt={image.alt} fill sizes={sizes} className="object-cover" />;
+    return (
+      <Image
+        src={image.url}
+        alt={image.alt}
+        fill
+        sizes={sizes}
+        className={contain ? "object-contain" : "object-cover"}
+      />
+    );
   }
 
   return (
@@ -148,7 +165,7 @@ function AlbumCard({ album, selected, onSelect }: AlbumCardProps) {
         <PhotoOrPlaceholder
           image={album.cover}
           label="[Cover photo]"
-          sizes="(min-width: 768px) 33vw, 100vw"
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
         />
         <span className="absolute left-3 top-3 rounded-full bg-yep-dark-yellow px-2.5 py-0.5 text-xs font-medium text-yep-navy">
           {album.category}
@@ -158,7 +175,7 @@ function AlbumCard({ album, selected, onSelect }: AlbumCardProps) {
       <div className="px-4 py-3">
         <h3 className="text-lg font-bold text-yep-navy">{album.title}</h3>
         <p className="text-xs text-neutral-600">
-          {album.photos.length} photos · {album.season}
+          {album.photos.length} photos{album.season && ` · ${album.season}`}
         </p>
       </div>
     </button>
@@ -173,6 +190,10 @@ type StudentBadgeProps = {
  * The "Student business" badge on a photo. Clicking it opens a small card with the student's
  * contact info. Any contact field that's missing (null) is left out of the card.
  * The card closes when you click the badge again, press Escape, or click anywhere outside it.
+ *
+ * On phones the card is a bottom sheet fixed to the bottom of the screen, because a tile in the
+ * 2-column grid is narrower than the card (it would run off the screen). From `sm` up it drops
+ * down under the badge instead.
  */
 function StudentBadge({ student }: StudentBadgeProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -184,7 +205,7 @@ function StudentBadge({ student }: StudentBadgeProps) {
   useEffect(() => {
     if (!isOpen) return;
 
-    function closeIfClickedOutside(event: MouseEvent) {
+    function closeIfClickedOutside(event: PointerEvent) {
       const clickedInside = wrapperRef.current?.contains(event.target as Node);
       if (!clickedInside) setIsOpen(false);
     }
@@ -193,31 +214,39 @@ function StudentBadge({ student }: StudentBadgeProps) {
       if (event.key === "Escape") setIsOpen(false);
     }
 
-    document.addEventListener("mousedown", closeIfClickedOutside);
+    // pointerdown covers mouse clicks and finger taps
+    document.addEventListener("pointerdown", closeIfClickedOutside);
     document.addEventListener("keydown", closeOnEscape);
     return () => {
-      document.removeEventListener("mousedown", closeIfClickedOutside);
+      document.removeEventListener("pointerdown", closeIfClickedOutside);
       document.removeEventListener("keydown", closeOnEscape);
     };
   }, [isOpen]);
 
   return (
-    <div ref={wrapperRef} className="absolute right-3 top-3 z-10 flex flex-col items-end">
+    // Raised above the other tiles while open, so later tiles' badges can't cover the card
+    <div
+      ref={wrapperRef}
+      className={`absolute right-2 top-2 flex flex-col items-end md:right-3 md:top-3 ${isOpen ? "z-40" : "z-10"}`}
+    >
       <button
         type="button"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((wasOpen) => !wasOpen)}
-        className="rounded-full bg-yep-navy px-2.5 py-0.5 text-xs font-medium text-white transition-colors hover:bg-yep-navy-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
+        className="min-h-8 rounded-full bg-yep-navy px-3 py-1 text-xs font-medium text-white md:min-h-0 md:px-2.5 md:py-0.5 transition-colors hover:bg-yep-navy-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
       >
         Student business
       </button>
 
       {isOpen && (
-        <div className="mt-2 w-56 rounded-xl border border-yep-yellow-100 bg-white p-4 text-left shadow-lg">
+        <div
+          className="fixed inset-x-4 bottom-4 rounded-xl border border-yep-yellow-100 bg-white p-4 text-left shadow-2xl sm:static sm:mt-2 sm:w-56 sm:shadow-lg"
+        >
           <p className="font-bold text-yep-navy">{student.name}</p>
           <p className="text-sm text-neutral-600">{student.business}</p>
 
-          <ul className="mt-3 space-y-2 text-sm">
+          {/* Links are spaced further apart on phones so they're easy to tap */}
+          <ul className="mt-3 space-y-3 text-sm sm:space-y-2">
             {student.email && (
               <li>
                 <a href={`mailto:${student.email}`} className={contactLink}>
@@ -250,6 +279,15 @@ function StudentBadge({ student }: StudentBadgeProps) {
               </li>
             )}
           </ul>
+
+          {/* The bottom sheet covers part of the page, so give phones an obvious way to close it */}
+          <button
+            type="button"
+            onClick={() => setIsOpen(false)}
+            className="mt-4 min-h-10 w-full rounded-lg border-2 border-yep-navy text-sm font-medium uppercase tracking-wide text-yep-navy sm:hidden"
+          >
+            Close
+          </button>
         </div>
       )}
     </div>
@@ -276,7 +314,7 @@ function PhotoTile({ photo, number, onOpen }: PhotoTileProps) {
   return (
     // No overflow-hidden on this outer box, so the contact card can extend past the tile's edges.
     // `break-inside-avoid` stops a tile from being split across two columns.
-    <div className={`relative mb-4 break-inside-avoid rounded-2xl bg-neutral-100 ${shapeStyle[photo.shape]}`}>
+    <div className={`relative mb-3 break-inside-avoid rounded-2xl bg-neutral-100 md:mb-4 ${shapeStyle[photo.shape]}`}>
       <button
         type="button"
         onClick={onOpen}
@@ -288,7 +326,7 @@ function PhotoTile({ photo, number, onOpen }: PhotoTileProps) {
             src={photo.image.url}
             alt={photo.image.alt}
             fill
-            sizes="(min-width: 768px) 25vw, 50vw"
+            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
             className="object-cover"
           />
         ) : (
@@ -320,9 +358,12 @@ type PhotoDialogProps = {
  * Enlarged photo view. Uses the browser's built-in <dialog> element, which already keeps
  * keyboard focus inside the dialog and closes on Escape.
  * Previous/next wrap around: "next" on the last photo goes back to the first.
+ * Besides the buttons, you can swipe left/right on the photo or use the arrow keys.
  */
 function PhotoDialog({ photos, index, onChange, onClose }: PhotoDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  // Where the current swipe started, or null when no finger is down
+  const swipeStartX = useRef<number | null>(null);
 
   // A <dialog> is opened and closed by calling its methods, not with a prop,
   // so keep it in sync with `index` whenever that changes.
@@ -353,26 +394,56 @@ function PhotoDialog({ photos, index, onChange, onClose }: PhotoDialogProps) {
     if (event.target === dialogRef.current) onClose();
   }
 
+  function handleKeyDown(event: React.KeyboardEvent<HTMLDialogElement>) {
+    if (index === null) return;
+    if (event.key === "ArrowLeft") showPrevious(index);
+    if (event.key === "ArrowRight") showNext(index);
+  }
+
+  function startSwipe(event: React.TouchEvent) {
+    swipeStartX.current = event.touches[0].clientX;
+  }
+
+  // Swiping left shows the next photo and swiping right the previous one, like a phone's photo app.
+  function endSwipe(event: React.TouchEvent) {
+    const startX = swipeStartX.current;
+    swipeStartX.current = null;
+    if (startX === null || index === null) return;
+
+    const distance = event.changedTouches[0].clientX - startX;
+    if (distance <= -SWIPE_DISTANCE) showNext(index);
+    if (distance >= SWIPE_DISTANCE) showPrevious(index);
+  }
+
   return (
     <dialog
       ref={dialogRef}
       onClose={onClose}
       onClick={closeIfBackdropClicked}
+      onKeyDown={handleKeyDown}
       aria-label="Enlarged photo"
-      className="m-auto w-[min(56rem,calc(100vw-2rem))] rounded-2xl bg-white p-0 backdrop:bg-black/70"
+      // max-h + overflow keep the whole dialog reachable on a phone held sideways
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(56rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl bg-white p-0 backdrop:bg-black/70"
     >
       {photo && index !== null && (
-        <div className="p-4 md:p-6">
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-neutral-100">
+        <div className="p-3 md:p-6">
+          {/* Height is capped so the buttons below stay on screen; the full photo is shown (not cropped).
+              touch-pan-y lets the page scroll vertically while we handle sideways swipes. */}
+          <div
+            onTouchStart={startSwipe}
+            onTouchEnd={endSwipe}
+            className="relative aspect-[4/3] max-h-[65dvh] w-full touch-pan-y overflow-hidden rounded-xl bg-neutral-100"
+          >
             <PhotoOrPlaceholder
               image={photo.image}
               label={`[Photo ${index + 1}]`}
               sizes="(min-width: 768px) 56rem, 100vw"
+              contain
             />
           </div>
 
           {/* Previous button | caption, credit and "3 / 24" | Next button */}
-          <div className="mt-4 flex items-center justify-between gap-4">
+          <div className="mt-3 flex items-center justify-between gap-3 md:mt-4 md:gap-4">
             <button type="button" aria-label="Previous photo" onClick={() => showPrevious(index)} className={navButton}>
               <ArrowLeftIcon />
             </button>
@@ -390,11 +461,11 @@ function PhotoDialog({ photos, index, onChange, onClose }: PhotoDialogProps) {
             </button>
           </div>
 
-          <div className="mt-4 flex justify-center">
+          <div className="mt-3 flex justify-center md:mt-4">
             <button
               type="button"
               onClick={onClose}
-              className="text-sm font-medium uppercase tracking-wide text-yep-navy underline underline-offset-4"
+              className="min-h-10 px-4 text-sm font-medium uppercase tracking-wide text-yep-navy underline underline-offset-4"
             >
               Close
             </button>
@@ -432,8 +503,8 @@ export default function GalleryContent({ albums, categories }: Props) {
     return <p className={`py-12 ${container}`}>No albums yet. Check back soon.</p>;
   }
 
-  // Every distinct season, for the Year dropdown (Set removes duplicates)
-  const years = [...new Set(albums.map((album) => album.season))];
+  // Every distinct season, for the Year dropdown (Set removes duplicates; blank seasons are skipped)
+  const years = [...new Set(albums.map((album) => album.season).filter(Boolean))];
 
   // Albums that pass both filters
   const visibleAlbums = albums.filter((album) => {
@@ -463,15 +534,20 @@ export default function GalleryContent({ albums, categories }: Props) {
   return (
     <>
       {/* Albums: filters + album grid. id="albums" is the target of the hero's "Browse Albums" button */}
-      <section id="albums" aria-labelledby="albums-heading" className="scroll-mt-24 py-12 md:py-16">
+      <section id="albums" aria-labelledby="albums-heading" className="scroll-mt-24 py-10 md:py-16">
         <div className={container}>
           <h2 id="albums-heading" className="text-3xl font-bold tracking-tight text-yep-navy md:text-4xl">
             Albums
           </h2>
 
           <div className="mt-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            {/* Category filter buttons */}
-            <div role="group" aria-label="Filter by program" className="flex flex-wrap gap-2">
+            {/* Category filter buttons. On phones they stay in one row that scrolls sideways
+                (stretched to the screen edges with -mx-4/px-4) instead of wrapping onto 3 lines. */}
+            <div
+              role="group"
+              aria-label="Filter by program"
+              className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0"
+            >
               {[ALL_CATEGORIES, ...categories].map((name) => {
                 const isActive = category === name;
                 const activeStyle = isActive
@@ -484,7 +560,7 @@ export default function GalleryContent({ albums, categories }: Props) {
                     type="button"
                     aria-pressed={isActive}
                     onClick={() => setCategory(name)}
-                    className={`${pillBase} ${activeStyle}`}
+                    className={`${pillBase} shrink-0 snap-start whitespace-nowrap ${activeStyle}`}
                   >
                     {name}
                   </button>
@@ -493,12 +569,12 @@ export default function GalleryContent({ albums, categories }: Props) {
             </div>
 
             {/* Year filter */}
-            <label className="flex items-center gap-3 text-lg text-yep-ink">
+            <label className="flex items-center gap-3 text-base text-yep-ink md:text-lg">
               Year
               <select
                 value={year}
                 onChange={(event) => setYear(event.target.value)}
-                className={`${pillBase} border-yep-beige bg-white text-yep-ink`}
+                className={`${pillBase} flex-1 border-yep-beige bg-white text-yep-ink md:flex-none`}
               >
                 <option>{ALL_YEARS}</option>
                 {years.map((season) => (
@@ -509,7 +585,7 @@ export default function GalleryContent({ albums, categories }: Props) {
           </div>
 
           {visibleAlbums.length > 0 ? (
-            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 md:mt-8 lg:grid-cols-3">
               {visibleAlbums.map((album) => (
                 <AlbumCard
                   key={album.id}
@@ -526,7 +602,7 @@ export default function GalleryContent({ albums, categories }: Props) {
       </section>
 
       {/* Now viewing: the selected album's photos */}
-      <section ref={viewerRef} aria-labelledby="viewer-heading" className="scroll-mt-24 bg-yep-cream py-12 md:py-16">
+      <section ref={viewerRef} aria-labelledby="viewer-heading" className="scroll-mt-24 bg-yep-cream py-10 md:py-16">
         <div className={container}>
           <p className="text-xs font-medium uppercase tracking-widest text-yep-navy">
             Now viewing · {selectedAlbum.category}
@@ -536,13 +612,15 @@ export default function GalleryContent({ albums, categories }: Props) {
               {selectedAlbum.title}
             </h2>
             <p className="text-sm text-neutral-600">
-              {totalPhotos} photos · {selectedAlbum.season} · Click any photo to enlarge
+              {totalPhotos} photos{selectedAlbum.season && ` · ${selectedAlbum.season}`} ·{" "}
+              <span className="md:hidden">Tap</span>
+              <span className="hidden md:inline">Click</span> any photo to enlarge
             </p>
           </div>
 
           {/* Masonry grid: CSS columns stack tiles of different heights top-to-bottom in each
               column, giving the staggered look without measuring any images. */}
-          <div className="mt-8 columns-2 gap-4 md:columns-4">
+          <div className="mt-6 columns-2 gap-3 sm:columns-3 md:mt-8 md:gap-4 lg:columns-4">
             {selectedAlbum.photos.slice(0, shownCount).map((photo, i) => (
               <PhotoTile
                 key={photo.id}
