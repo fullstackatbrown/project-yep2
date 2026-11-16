@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from "react";
 import type { MarketplaceBusiness } from "./marketplace-types";
 import Image from "next/image";
+import DragTrack from "./DragTrack";
 import { accentButton } from "../layout/shared/buttons";
 import styles from "./carousel.module.css";
 
@@ -62,6 +63,8 @@ export default function MarketplaceContent({ businesses, initialSlug, children }
   const count = businesses.length;
   
   // set the view to include the entireity of the marketplace header section persisting through vertical window resize
+  const gridRef = useRef<HTMLDivElement>(null);
+  const carouselRef = useRef<HTMLDivElement>(null);
   const openingRef = useRef<HTMLDivElement>(null);
   const [openingHeight, setOpeningHeight] = useState(0);
 
@@ -89,6 +92,15 @@ export default function MarketplaceContent({ businesses, initialSlug, children }
     setPosition((current) => current + step);
   }  
 
+  function preserveSelectorFocus(event: FocusEvent<HTMLDivElement>) {
+    // Browsers blur a focused button when its layout becomes display:none.
+    if (event.relatedTarget || event.currentTarget.getClientRects().length > 0) return;
+    const nextControl = event.currentTarget === gridRef.current
+      ? carouselRef.current?.querySelector<HTMLButtonElement>("button")
+      : gridRef.current?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]');
+    nextControl?.focus({ preventScroll: true });
+  }
+
   return (
     <div>
       <section aria-labelledby="marketplace-heading">
@@ -99,7 +111,37 @@ export default function MarketplaceContent({ businesses, initialSlug, children }
               Explore student businesses
             </h2>
 
-            <div className="relative mx-auto mb-4 w-full max-w-7xl shrink-0 px-4 md:px-12 [--card-width:min(calc(66.667vw_-_3rem),calc(32vw_+_7rem),38rem)]">
+            <div ref={gridRef} onBlurCapture={preserveSelectorFocus} className={styles.businessGrid} role="group" aria-label="Choose a business">
+              {businesses.map((business, index) => (
+                <button
+                  key={business.id}
+                  type="button"
+                  aria-pressed={index === selectedIndex}
+                  onClick={() => setPosition(index)}
+                  className={`${styles.tile} flex min-w-0 flex-col overflow-hidden rounded-xl border border-yep-navy bg-white text-left text-yep-navy focus-visible:outline-2 focus-visible:outline-offset-4`}
+                >
+                  <span className="relative isolate flex aspect-[3/2] w-full items-start bg-neutral-100 p-2">
+                    {business.productImage && (
+                      <Image
+                        src={business.productImage.url}
+                        alt=""
+                        fill
+                        sizes="(min-width: 560px) 220px, 46vw"
+                        className="-z-10 object-cover"
+                      />
+                    )}
+                    <span className="max-w-full rounded-lg bg-yep-yellow-300 px-2 py-1 text-xs font-semibold wrap-anywhere">
+                      {business.founderName}
+                    </span>
+                  </span>
+                  <span className="px-2.5 py-2 text-sm font-bold underline wrap-anywhere">
+                    {business.name}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <div ref={carouselRef} onBlurCapture={preserveSelectorFocus} className={`${styles.desktopOnly} relative mx-auto mb-4 w-full max-w-7xl shrink-0 px-4 md:px-12 [--card-width:min(calc(66.667vw_-_3rem),calc(32vw_+_7rem),38rem)]`}>
 
               <button
                 type="button"
@@ -114,23 +156,28 @@ export default function MarketplaceContent({ businesses, initialSlug, children }
                 </span>
               </button>
 
-              <div
-                key={selectedIndex}
-                data-direction={direction}
-                className={`${styles.cards} flex items-start justify-center gap-[clamp(0.75rem,2vw,2rem)] overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_min(6%,3rem),black_calc(100%_-_min(6%,3rem)),transparent)]`}
-              >
-                {[-1, 0, 1].map((offset) => (
-                  <div
-                    key={offset}
-                    aria-hidden={offset !== 0}
-                    className={`w-[var(--card-width)] shrink-0 ${offset === 0 ? "" : "pt-[clamp(0.75rem,1.5vw,1rem)]"}`}
-                  >
-                    <BusinessCard
-                      business={businesses[businessIndex(position + offset)]}
-                      selected={offset === 0}
-                    />
-                  </div>
-                ))}
+              <div className={styles.cards} data-direction={direction}>
+                <DragTrack
+                  key={position}
+                  enabled={count > 1}
+                  onLand={(step) => {
+                    setDirection(undefined);
+                    setPosition((current) => current + step);
+                  }}
+                >
+                  {(previewStep) => [-1, 0, 1].map((offset) => (
+                    <div
+                      key={previewStep + offset}
+                      aria-hidden={offset !== 0}
+                      className={`w-[var(--card-width)] shrink-0 ${offset === 0 ? "" : "pt-[clamp(0.75rem,1.5vw,1rem)]"}`}
+                    >
+                      <BusinessCard
+                        business={businesses[businessIndex(position + previewStep + offset)]}
+                        selected={offset === 0}
+                      />
+                    </div>
+                  ))}
+                </DragTrack>
               </div>
 
               <button
@@ -154,7 +201,10 @@ export default function MarketplaceContent({ businesses, initialSlug, children }
           // here is where we actually set the opening height of header
           style={{ "--opening-height": `${openingHeight}px` } as CSSProperties}
         >
-          <p className="text-sm font-semibold text-neutral-600">{selectedIndex + 1} / {count}</p>
+          <svg className={styles.gridChevron} aria-hidden="true" width="22" height="14" viewBox="0 0 22 14" fill="none">
+            <path d="m2 2 9 9 9-9" stroke="currentColor" strokeWidth="2.5" />
+          </svg>
+          <p className={`${styles.desktopOnly} text-sm font-semibold text-neutral-600`}>{selectedIndex + 1} / {count}</p>
         </div>
       </section>
 
@@ -193,15 +243,15 @@ export default function MarketplaceContent({ businesses, initialSlug, children }
         aria-labelledby="marketplace-product"
         className="bg-linear-to-br from-white to-yep-yellow md:bg-linear-to-r"
       >
-        <div className="mx-auto grid max-w-7xl items-start gap-y-10 px-4 py-14 md:px-12 sm:py-[clamp(2rem,5.5vw,5rem)] sm:grid-cols-2 sm:gap-x-[clamp(1.5rem,4.5vw,4rem)] sm:gap-y-6">
-          <div className="sm:contents">
+        <div className="mx-auto grid max-w-7xl items-center gap-y-10 px-4 py-14 md:px-12 sm:py-[clamp(2rem,5.5vw,5rem)] sm:grid-cols-2 sm:gap-x-[clamp(1.5rem,4.5vw,4rem)]">
+          <div className="min-w-0 sm:col-start-2 sm:row-start-1">
             <h2
               id="marketplace-product"
-              className="min-w-0 wrap-anywhere text-[clamp(1.875rem,3.5vw,2.75rem)] font-bold leading-tight tracking-tight row-start-1 sm:col-start-2"
+              className="min-w-0 wrap-anywhere text-[clamp(1.875rem,3.5vw,2.75rem)] font-bold leading-tight tracking-tight"
             >
               {selectedBusiness.productName}
             </h2>
-            <div className="mt-6 min-w-0 max-w-prose sm:mt-0 sm:col-start-2 sm:row-start-2">
+            <div className="mt-6 max-w-prose">
               <p className="text-[clamp(1rem,1.5vw,1.25rem)] whitespace-pre-line wrap-anywhere leading-relaxed">
                 {selectedBusiness.productDescription}
               </p>
@@ -222,7 +272,7 @@ export default function MarketplaceContent({ businesses, initialSlug, children }
               </div>
             </div>
           </div>
-          <div className="relative overflow-hidden mx-auto flex aspect-square w-full max-w-xs sm:mx-0 sm:row-start-2 sm:col-start-1 sm:max-w-[32rem] items-center justify-center rounded-2xl bg-neutral-200 text-sm text-neutral-500">
+          <div className="relative overflow-hidden mx-auto flex aspect-square w-full max-w-xs sm:mx-0 sm:row-start-1 sm:col-start-1 sm:max-w-[32rem] items-center justify-center rounded-2xl bg-neutral-200 text-sm text-neutral-500">
             {selectedBusiness.productImage? (
                 <Image
                   src={selectedBusiness.productImage.url}
