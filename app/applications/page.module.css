@@ -1,150 +1,128 @@
-.page { --navy: #202b70; --yellow: #fce968; color: #080808; overflow-x: clip; }
-.container { max-width: 1440px; margin-inline: auto; padding-inline: 96px; }
-.intro { padding-block: 100px 88px; text-align: center; }
-.intro h1 { color: #061c4d; font-size: 64px; font-weight: 300; line-height: 1.2; letter-spacing: -.045em; }
-.page[data-audience="high-school"] .intro h1 { font-weight: 700; }
-.audiencePicker { display: grid; grid-template-columns: 176px 1fr; align-items: center; padding-right: 0; }
-.audiencePicker > p { color: var(--navy); font-size: 36px; font-weight: 550; }
-.tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 28px 42px; border-bottom: 1px solid #333; }
-.tabs button { min-height: 100px; padding: 24px 16px; border-radius: 22px 22px 0 0; color: var(--navy); font-size: 22px; font-weight: 650; text-transform: uppercase; cursor: pointer; }
+.page { --navy: #1b2a6b; color: var(--color-yep-ink); overflow-x: clip; }
+/* Match the Team, Media, header, and footer content width and gutters. */
+.container { max-width: 1280px; margin-inline: auto; padding-inline: 48px; }
+.intro { padding-block: 64px 48px; text-align: center; }
+.intro h1 { color: var(--navy); font-size: 48px; font-weight: 600; line-height: 1.15; letter-spacing: -.025em; }
+.audiencePicker { display: grid; grid-template-columns: 128px 1fr; align-items: center; }
+.audiencePicker > p { color: var(--navy); font-size: 24px; font-weight: 600; }
+.tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid #333; }
+.tabs button { min-height: 64px; padding: 16px; border-radius: 16px 16px 0 0; color: var(--navy); font-size: 14px; font-weight: 600; text-transform: uppercase; cursor: pointer; }
 .tabs button[aria-selected="true"] { color: #fff; background: var(--navy); }
-.tabs button[aria-selected="false"]:hover { background: #fffbe4; }
+.tabs button[aria-selected="false"]:hover { background: var(--color-yep-cream); }
 .page :is(a, button, [tabindex]):focus-visible { outline: 3px solid var(--navy); outline-offset: 5px; }
 .panel:focus-visible { outline-offset: -5px; }
-.heroStatement { position: relative; isolation: isolate; display: grid; min-height: 560px; place-items: center; padding-block: 130px; text-align: center; }
+.heroStatement { position: relative; isolation: isolate; display: grid; min-height: 352px; place-items: center; padding-block: 72px; text-align: center; }
 .heroStatement::before, .faqTitle::before { content: ""; position: absolute; z-index: -1; inset: 12% -20px; background: radial-gradient(ellipse, #f9e96da6 0%, #fbf1ad66 38%, transparent 70%); }
-.heroStatement p { font-size: 64px; font-weight: 300; line-height: 1.16; letter-spacing: -.035em; }
-.highSchoolStatement { min-height: 600px; font-style: italic; }
-.page h2 { color: var(--navy); font-size: 48px; font-weight: 600; line-height: 1.2; letter-spacing: -.03em; }
-.teamHeader { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-bottom: 80px; }
-.teamLead { margin-top: 36px; font-size: 32px; line-height: 1.2; }
+.heroStatement p { max-width: 800px; font-size: 40px; font-weight: 300; line-height: 1.2; letter-spacing: -.025em; }
+.highSchoolStatement { font-style: italic; }
+.page h2 { color: var(--navy); font-size: 30px; font-weight: 600; line-height: 1.25; letter-spacing: -.025em; }
+.teamHeader { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-bottom: 48px; }
+.teamLead { margin-top: 20px; font-size: 20px; line-height: 1.5; }
 .teamApply { text-align: right; }
-.teamApply > p { margin-top: 26px; font-size: 18px; line-height: 1.4; }
-.applyButton { display: inline-flex; min-height: 76px; min-width: 212px; justify-content: center; align-items: center; padding: 18px 24px; border: 1px solid #333; border-radius: 22px; background: var(--yellow); box-shadow: 0 4px 4px #0003; color: #080808; font-size: 20px; font-weight: 400; text-transform: uppercase; }
-.applyButton:hover { background: #f5df50; }
-.photoPlaceholder { background: linear-gradient(115deg, #fff0, #dcdcdc77), conic-gradient(#dedede 25%, #e1e1e1 0 50%, #dedede 0 75%, #e1e1e1 0); background-size: auto, 96px 96px; border-radius: 22px; }
-.gallery { width: min(1440px, 100vw); margin-left: calc((100% - min(1440px, 100vw)) / 2); overflow: hidden; }
-.galleryTrack { display: flex; justify-content: center; gap: 54px; }
-.galleryPhoto { flex: 0 0 46%; aspect-ratio: 660 / 420; }
-.incubatorSection > h2 { margin-bottom: 60px; text-align: center; }
-.incubator { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: stretch; gap: 42px; }
-.incubatorPhoto { min-height: 636px; }
-.incubatorCopy { padding-top: 36px; font-size: 24px; line-height: 1.16; }
-.incubatorCopy > p + p { margin-top: 28px; }
-.programApplications { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 64px; }
+.teamApply > p { margin-top: 16px; font-size: 14px; line-height: 1.5; }
+.applyButton { display: inline-flex; min-height: 40px; justify-content: center; align-items: center; text-align: center; }
+.photoPlaceholder { background: linear-gradient(115deg, #fff0, #dcdcdc77), conic-gradient(#dedede 25%, #e1e1e1 0 50%, #dedede 0 75%, #e1e1e1 0); background-size: auto, 64px 64px; border-radius: 16px; }
+.gallery { width: min(1280px, 100vw); margin-left: calc((100% - min(1280px, 100vw)) / 2); overflow: hidden; }
+.galleryTrack { display: flex; justify-content: center; gap: 32px; }
+.galleryPhoto { flex: 0 0 42%; aspect-ratio: 660 / 420; }
+.incubatorSection > h2 { margin-bottom: 32px; text-align: center; }
+.incubator { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: stretch; gap: 32px; }
+.incubatorPhoto { min-height: 400px; }
+.incubatorCopy { padding-top: 16px; font-size: 16px; line-height: 1.625; }
+.incubatorCopy > p + p { margin-top: 20px; }
+.programApplications { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 32px; }
 .programApplications > div { position: relative; display: flex; flex-direction: column; align-items: center; padding-inline: 12px; text-align: center; }
-.programApplications > div:first-child::after { content: ""; position: absolute; top: 0; right: 0; width: 1px; height: 104px; background: #333; }
-.programApplications > div > p { margin-bottom: 36px; }
-.programApplications .applyButton { width: 100%; min-width: 0; padding-inline: 10px; font-size: 16px; white-space: nowrap; }
-.incubatorCopy .studentDeadline { margin-top: 30px; text-align: right; font-size: 18px; }
-.curriculumSection { padding-top: 100px; }
-.timeline { position: relative; isolation: isolate; max-width: 1100px; margin: 100px auto 0; padding-bottom: 24px; }
-.timeline::before { content: ""; position: absolute; top: 148px; bottom: 92px; left: calc(50% - 1px); width: 3px; background: var(--navy); }
+.programApplications > div:first-child { border-right: 1px solid #333; }
+.programApplications > div > p { margin-bottom: 20px; }
+/* Equal-height grid cells keep both links aligned when either prompt wraps. */
+.programApplications .applyButton { width: 100%; margin-top: auto; padding-inline: 12px; white-space: normal; }
+.incubatorCopy .studentDeadline { margin-top: 24px; text-align: right; font-size: 14px; }
+.curriculumSection { padding-top: 64px; }
+.timeline { position: relative; isolation: isolate; max-width: 960px; margin: 48px auto 0; padding-bottom: 24px; }
+.timeline::before { content: ""; position: absolute; top: 120px; bottom: 80px; left: calc(50% - 1px); width: 2px; background: var(--navy); }
 .timeline::after { content: ""; position: absolute; z-index: -1; inset: 5% -10%; background: radial-gradient(ellipse, #f9e968c9, #fcf3af66 45%, transparent 70%); }
-.week { position: relative; width: calc(50% - 100px); }
-.week + .week { margin-top: -58px; }
+.week { position: relative; width: calc(50% - 56px); }
+.week + .week { margin-top: -32px; }
 .week:nth-child(even) { margin-left: auto; }
-.week > h3 { margin-bottom: 10px; font-size: 22px; font-weight: 700; line-height: 1.2; text-transform: uppercase; }
-.weekCard { position: relative; padding: 24px 32px; border: 1px solid #555; border-radius: 36px; background: #fff; font-size: 24px; line-height: 1.2; }
-.weekCard::before { content: ""; position: absolute; top: 50%; right: -101px; width: 100px; height: 3px; background: var(--navy); }
-.weekCard::after { content: ""; position: absolute; top: calc(50% - 11px); right: -112px; width: 22px; height: 22px; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 12px #fff; }
-.week:nth-child(even) .weekCard::before { right: auto; left: -101px; }
-.week:nth-child(even) .weekCard::after { right: auto; left: -112px; }
-.faqSection { max-width: 1200px; margin-inline: auto; padding-block: 110px 0; }
-.faqTitle { position: relative; isolation: isolate; padding-block: 70px; text-align: center; }
-.faqTitle::before { inset: 0 -40px; }
-.faqLabels, .faqRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); gap: 34px; }
-.faqLabels { margin-block: 64px 16px; font-size: 48px; font-weight: 600; line-height: 1.2; }
-.faqList { display: grid; gap: 26px; }
-.faqRow dt { min-height: 128px; padding: 28px 38px; border-radius: 22px; background: linear-gradient(100deg, #fbe766, #fefcf0); font-size: 24px; line-height: 1.16; }
-.faqRow dd { align-self: center; padding: 24px 12px; font-size: 24px; line-height: 1.16; }
-.faqRow dd p + p { margin-top: 28px; }
-.faqRow:nth-child(3) dt { min-height: 200px; }
+.week > h3 { margin-bottom: 8px; font-size: 16px; font-weight: 700; line-height: 1.25; text-transform: uppercase; }
+.weekCard { position: relative; padding: 20px 24px; border: 1px solid #555; border-radius: 24px; background: #fff; font-size: 16px; line-height: 1.5; }
+.weekCard::before { content: ""; position: absolute; top: 50%; right: -57px; width: 56px; height: 2px; background: var(--navy); }
+.weekCard::after { content: ""; position: absolute; top: calc(50% - 8px); right: -65px; width: 16px; height: 16px; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 8px #fff; }
+.week:nth-child(even) .weekCard::before { right: auto; left: -57px; }
+.week:nth-child(even) .weekCard::after { right: auto; left: -65px; }
+.faqSection { max-width: 1100px; margin-inline: auto; padding-top: 64px; }
+.faqTitle { position: relative; isolation: isolate; padding-block: 40px; text-align: center; }
+.faqTitle::before { inset: 0 -24px; }
+.faqLabels, .faqRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); gap: 24px; }
+.faqLabels { margin-block: 32px 16px; font-size: 30px; font-weight: 600; line-height: 1.25; }
+.faqList { display: grid; gap: 20px; }
+.faqRow dt { min-height: 96px; padding: 20px 24px; border-radius: 16px; background: linear-gradient(100deg, #fbe766, #fefcf0); font-size: 16px; line-height: 1.625; }
+.faqRow dd { align-self: center; padding: 16px 8px; font-size: 16px; line-height: 1.625; }
+.faqRow dd p + p { margin-top: 20px; }
+.faqRow:nth-child(3) dt { min-height: 150px; }
 
-@media (min-width: 768px) and (max-width: 1199px) {
-  .container { padding-inline: 64px; }
-  .intro { padding-block: 76px 64px; }
-  .intro h1 { font-size: 48px; }
-  .audiencePicker { grid-template-columns: 140px 1fr; padding-right: 0; }
-  .audiencePicker > p { font-size: 28px; }
-  .tabs { padding-inline: 16px 24px; }
-  .tabs button { min-height: 80px; font-size: 16px; }
-  .heroStatement { min-height: 430px; padding-block: 100px; }
-  .heroStatement p { font-size: 48px; }
-  .page h2 { font-size: 36px; }
-  .teamLead { font-size: 24px; }
-  .teamApply > p { max-width: 340px; font-size: 14px; }
-  .applyButton { min-width: 160px; min-height: 60px; font-size: 16px; }
-  .incubator { gap: 32px; }
-  .incubatorPhoto { min-height: 520px; }
-  .incubatorCopy { padding-top: 24px; font-size: 18px; }
-  .programApplications { margin-top: 40px; }
-  .programApplications .applyButton { padding-inline: 6px; font-size: 11px; }
-  .incubatorCopy .studentDeadline { font-size: 14px; }
-  .week { width: calc(50% - 64px); }
-  .weekCard { padding: 20px 24px; font-size: 18px; border-radius: 28px; }
-  .week > h3 { font-size: 18px; }
-  .weekCard::before { right: -65px; width: 64px; }
-  .weekCard::after { right: -76px; }
-  .week:nth-child(even) .weekCard::before { left: -65px; }
-  .week:nth-child(even) .weekCard::after { left: -76px; }
-  .week + .week { margin-top: -42px; }
-  .faqLabels { font-size: 36px; }
-  .faqRow dt, .faqRow dd { font-size: 18px; }
-  .faqRow dt { padding: 24px; }
+@media (min-width: 768px) and (max-width: 1023px) {
+  .heroStatement p { font-size: 36px; }
+  .teamHeader { align-items: flex-start; }
+  .teamApply > p { max-width: 280px; }
+  .incubator { grid-template-columns: 1fr; }
+  .incubatorPhoto { min-height: 0; aspect-ratio: 2 / 1; }
+  .incubatorCopy { padding-top: 0; }
 }
 
 @media (max-width: 767px) {
-  .container { padding-inline: 20px; }
-  .intro { padding-block: 44px 40px; }
-  .intro h1 { font-size: clamp(1.7rem, 6vw, 2.5rem); }
-  .audiencePicker { grid-template-columns: 1fr; gap: 20px; }
+  .container { padding-inline: 16px; }
+  .intro { padding-block: 40px 32px; }
+  .intro h1 { font-size: clamp(28px, 5vw, 36px); }
+  .audiencePicker { grid-template-columns: 1fr; gap: 16px; }
   .audiencePicker > p { font-size: 20px; }
-  .tabs { padding-inline: 0; }
-  .tabs button { min-height: 68px; padding: 16px 10px; border-radius: 14px 14px 0 0; font-size: 12px; }
-  .heroStatement, .highSchoolStatement { min-height: 300px; padding-block: 72px; }
-  .heroStatement p { font-size: clamp(1.7rem, 5.6vw, 2.5rem); line-height: 1.2; }
+  .tabs button { min-height: 56px; padding: 12px 8px; border-radius: 12px 12px 0 0; font-size: 12px; }
+  .heroStatement { min-height: 256px; padding-block: 48px; }
+  .heroStatement p { font-size: clamp(26px, 5vw, 32px); }
   .heroStatement::before { inset: 10% -15px; }
   .desktopBreak { display: none; }
-  .page h2 { font-size: 28px; }
-  .teamHeader { flex-direction: column; align-items: flex-start; gap: 28px; margin-bottom: 40px; }
-  .teamLead { margin-top: 20px; font-size: 20px; }
+  .page h2 { font-size: 24px; }
+  .teamHeader { flex-direction: column; align-items: flex-start; gap: 24px; margin-bottom: 32px; }
+  .teamLead { margin-top: 16px; font-size: 18px; }
   .teamApply { text-align: left; }
-  .teamApply > p { margin-top: 18px; font-size: 12px; }
-  .applyButton { min-height: 48px; min-width: 144px; padding: 12px 18px; border-radius: 14px; font-size: 14px; }
-  .galleryTrack { gap: 20px; }
+  .teamApply > p { margin-top: 12px; }
+  .galleryTrack { gap: 16px; }
   .galleryPhoto { flex-basis: 70%; }
-  .photoPlaceholder { border-radius: 16px; background-size: auto, 48px 48px; }
-  .incubatorSection > h2 { margin-bottom: 28px; }
-  .incubator { grid-template-columns: 1fr; gap: 28px; }
-  .incubatorPhoto { min-height: 0; aspect-ratio: 1.15; }
-  .incubatorCopy { padding-top: 0; font-size: 16px; line-height: 1.35; }
-  .incubatorCopy > p + p { margin-top: 22px; }
-  .programApplications { margin-top: 32px; }
+  .photoPlaceholder { border-radius: 12px; background-size: auto, 48px 48px; }
+  .incubatorSection > h2 { margin-bottom: 24px; }
+  .incubator { grid-template-columns: 1fr; gap: 24px; }
+  .incubatorPhoto { min-height: 0; aspect-ratio: 1.5; }
+  .incubatorCopy { padding-top: 0; font-size: 14px; }
+  .incubatorCopy > p + p { margin-top: 16px; }
+  .programApplications { margin-top: 24px; }
   .programApplications > div { padding-inline: 8px; }
-  .programApplications > div > p { margin-bottom: 24px; font-size: 14px; }
-  .programApplications > div:first-child::after { height: 66px; }
-  .programApplications .applyButton { padding-inline: 8px; font-size: 10px; }
-  .incubatorCopy .studentDeadline { margin-top: 24px; text-align: center; font-size: 12px; }
-  .curriculumSection { padding-top: 64px; }
-  .timeline { margin-top: 40px; padding-bottom: 0; }
-  .timeline::before { left: 6px; top: 75px; bottom: 75px; width: 2px; }
+  .programApplications > div > p { margin-bottom: 16px; }
+  .programApplications .applyButton { padding-inline: 8px; }
+  .incubatorCopy .studentDeadline { margin-top: 20px; text-align: center; font-size: 12px; }
+  .curriculumSection { padding-top: 48px; }
+  .timeline { margin-top: 32px; padding-bottom: 0; }
+  .timeline::before { left: 6px; top: 100px; bottom: 65px; }
   .timeline::after { inset: 0; }
   .week, .week:nth-child(even) { width: auto; margin-left: 32px; }
-  .week + .week { margin-top: 28px; }
-  .week > h3 { margin-bottom: 8px; font-size: 14px; }
-  .weekCard { padding: 20px 24px; border-radius: 22px; font-size: 16px; line-height: 1.2; }
-  .weekCard::before, .week:nth-child(even) .weekCard::before { right: auto; left: -27px; width: 26px; height: 2px; }
+  .week + .week { margin-top: 24px; }
+  .week > h3 { font-size: 14px; }
+  .weekCard { padding: 16px 20px; border-radius: 16px; font-size: 14px; }
+  .weekCard::before, .week:nth-child(even) .weekCard::before { right: auto; left: -27px; width: 26px; }
   .weekCard::after, .week:nth-child(even) .weekCard::after { right: auto; left: -33px; top: calc(50% - 6px); width: 12px; height: 12px; box-shadow: 0 0 0 6px #fff; }
-  .faqSection { padding-top: 56px; }
-  .faqTitle { padding-block: 36px; }
-  .faqTitle h2 { font-size: clamp(1.4rem, 5vw, 1.75rem); }
+  .faqSection { padding-top: 48px; }
+  .faqTitle { padding-block: 32px; }
   .faqTitle::before { inset: 0 -15px; }
-  .faqLabels { margin-block: 32px 14px; font-size: 26px; }
-  .faqLabels, .faqRow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); gap: 16px; }
-  .faqList { gap: 18px; }
-  .faqRow dt { min-height: 96px; padding: 16px 12px; border-radius: 14px; font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; }
-  .faqRow dd { padding: 12px 0; font-size: 13px; line-height: 1.25; }
-  .faqRow:nth-child(3) dt { min-height: 150px; }
-  .faqRow dd p + p { margin-top: 20px; }
+  .faqLabels { font-size: 24px; }
+  .faqLabels, .faqRow { gap: 16px; }
+  .faqList { gap: 16px; }
+  .faqRow dt { padding: 16px; border-radius: 12px; font-size: 14px; }
+  .faqRow dd { padding: 12px 0; font-size: 14px; }
+  .faqRow dd p + p { margin-top: 16px; }
+}
+
+@media (max-width: 639px) {
+  .faqLabels { display: none; }
+  .faqList { margin-top: 24px; gap: 24px; }
+  .faqRow { grid-template-columns: 1fr; gap: 8px; }
+  .faqRow dt, .faqRow:nth-child(3) dt { min-height: 0; }
 }
