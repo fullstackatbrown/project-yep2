@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent } from "react";
+import { accentButton } from "../layout/shared/buttons";
 import { CONTACT } from "../layout/shared/nav-links";
 import styles from "./page.module.css";
 
@@ -50,7 +51,7 @@ function CollegeContent() {
             <p className={styles.teamLead}>No entrepreneurship required!<br />We are hiring for all positions!</p>
           </div>
           <div className={styles.teamApply}>
-            <a className={styles.applyButton} href={applicationInquiry("College student team application")}>Apply</a>
+            <a className={`${accentButton} ${styles.applyButton}`} href={applicationInquiry("College student team application")}>Apply</a>
             <p>Applications are rolling!&nbsp; APPLY BY: September 12th, 2026</p>
           </div>
         </div>
@@ -80,12 +81,12 @@ function HighSchoolContent() {
             <p>Our program culminates in a Sales Night where our students pitch their ventures they worked on in the program!</p>
             <div className={styles.programApplications}>
               <div>
-                <p>No prior<br /> entrepreneurship<br /> experience?</p>
-                <a className={styles.applyButton} href={applicationInquiry("YEP 1.0 application")}>Apply for YEP 1.0</a>
+                <p>No prior entrepreneurship experience?</p>
+                <a className={`${accentButton} ${styles.applyButton}`} href={applicationInquiry("YEP 1.0 application")}>Apply for YEP 1.0</a>
               </div>
               <div>
-                <p>Already started a<br /> business and want<br /> to scale it?</p>
-                <a className={styles.applyButton} href={applicationInquiry("YEP 2.0 application")}>Apply for YEP 2.0</a>
+                <p>Already started a business and want to scale it?</p>
+                <a className={`${accentButton} ${styles.applyButton}`} href={applicationInquiry("YEP 2.0 application")}>Apply for YEP 2.0</a>
               </div>
             </div>
             <p className={styles.studentDeadline}>APPLY BY:&nbsp; September 16th, 2026</p>
