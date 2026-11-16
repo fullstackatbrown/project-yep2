@@ -1,8 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { saveSignup } from "../../../lib/newsletter-sheet";
 import { POST } from "./route";
 
-const SCRIPT_URL = "https://script.google.com/macros/s/test/exec";
+vi.mock("../../../lib/newsletter-sheet", () => ({ saveSignup: vi.fn() }));
+
 const signup = { email: "sam@example.com", name: "Sam", role: "Other" };
+const ENV = {
+  GOOGLE_SERVICE_ACCOUNT_EMAIL: "robot@project.iam.gserviceaccount.com",
+  GOOGLE_SERVICE_ACCOUNT_KEY: "-----BEGIN PRIVATE KEY-----\\nabc\\n-----END PRIVATE KEY-----\\n",
+  NEWSLETTER_SHEET_ID: "sheet-123",
+};
 
 function post(body: unknown) {
   return POST(
@@ -14,43 +21,42 @@ function post(body: unknown) {
 }
 
 describe("POST /api/newsletter", () => {
-  const scriptFetch = vi.fn<typeof fetch>();
+  const save = vi.mocked(saveSignup);
 
   beforeEach(() => {
-    vi.stubEnv("NEWSLETTER_SCRIPT_URL", SCRIPT_URL);
-    vi.stubEnv("NEWSLETTER_SCRIPT_SECRET", "test-secret");
-    vi.stubGlobal("fetch", scriptFetch);
+    for (const [name, value] of Object.entries(ENV)) vi.stubEnv(name, value);
     vi.spyOn(console, "error").mockImplementation(() => {});
-    scriptFetch.mockResolvedValue(Response.json({ ok: true }));
+    save.mockResolvedValue(undefined);
   });
 
   afterEach(() => {
     vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
     vi.restoreAllMocks();
-    scriptFetch.mockReset();
+    save.mockReset();
   });
 
-  it("forwards a valid signup to Apps Script with the secret", async () => {
+  it("saves a valid signup with the configured credentials", async () => {
     const response = await post(signup);
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ ok: true });
-    const [url, init] = scriptFetch.mock.calls[0];
-    expect(url).toBe(SCRIPT_URL);
-    expect(init?.method).toBe("POST");
-    expect(JSON.parse(String(init?.body))).toEqual({ ...signup, secret: "test-secret" });
+    expect(save).toHaveBeenCalledWith(signup, {
+      clientEmail: ENV.GOOGLE_SERVICE_ACCOUNT_EMAIL,
+      privateKey: "-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----\n",
+      spreadsheetId: "sheet-123",
+    });
   });
 
-  it("never returns the secret to the browser", async () => {
-    scriptFetch.mockResolvedValue(Response.json({ ok: false, error: "unauthorized" }));
+  it("never returns Google errors or credentials to the browser", async () => {
+    save.mockRejectedValue(new Error(`Google API 403: ${ENV.GOOGLE_SERVICE_ACCOUNT_EMAIL}`));
     const response = await post(signup);
-    expect(await response.text()).not.toContain("test-secret");
+    expect(response.status).toBe(502);
+    expect(await response.text()).not.toContain("robot@");
   });
 
-  it("trims whitespace before forwarding", async () => {
+  it("trims whitespace before saving", async () => {
     await post({ email: "  sam@example.com ", name: " Sam ", role: " Other " });
-    expect(JSON.parse(String(scriptFetch.mock.calls[0][1]?.body))).toMatchObject(signup);
+    expect(save.mock.calls[0][0]).toEqual(signup);
   });
 
   it.each([
@@ -64,13 +70,13 @@ describe("POST /api/newsletter", () => {
   ])("rejects an email with %s", async (_label, email) => {
     const response = await post({ ...signup, email });
     expect(response.status).toBe(400);
-    expect(scriptFetch).not.toHaveBeenCalled();
+    expect(save).not.toHaveBeenCalled();
   });
 
   it.each(["name", "role"])("rejects an over-long %s", async (field) => {
     const response = await post({ ...signup, [field]: "x".repeat(201) });
     expect(response.status).toBe(400);
-    expect(scriptFetch).not.toHaveBeenCalled();
+    expect(save).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -79,28 +85,13 @@ describe("POST /api/newsletter", () => {
   ])("rejects %s", async (_label, body) => {
     const response = await post(body);
     expect(response.status).toBe(400);
-    expect(scriptFetch).not.toHaveBeenCalled();
+    expect(save).not.toHaveBeenCalled();
   });
 
-  it.each(["NEWSLETTER_SCRIPT_URL", "NEWSLETTER_SCRIPT_SECRET"])("returns 503 without %s", async (name) => {
+  it.each(Object.keys(ENV))("returns 503 without %s", async (name) => {
     vi.stubEnv(name, "");
     const response = await post(signup);
     expect(response.status).toBe(503);
-    expect(scriptFetch).not.toHaveBeenCalled();
-  });
-
-  it("returns 502 when Apps Script reports an error", async () => {
-    scriptFetch.mockResolvedValue(Response.json({ ok: false, error: "server_error" }));
-    expect((await post(signup)).status).toBe(502);
-  });
-
-  it("returns 502 when Apps Script returns an HTML error page", async () => {
-    scriptFetch.mockResolvedValue(new Response("<html>Error</html>"));
-    expect((await post(signup)).status).toBe(502);
-  });
-
-  it("returns 502 when Apps Script can't be reached", async () => {
-    scriptFetch.mockRejectedValue(new TypeError("fetch failed"));
-    expect((await post(signup)).status).toBe(502);
+    expect(save).not.toHaveBeenCalled();
   });
 });

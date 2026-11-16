@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
+import { saveSignup } from "../../../lib/newsletter-sheet";
 
-// Receives newsletter signups from the contact form and passes them to the Google Apps
-// Script that writes to the spreadsheet. Going through the server keeps the script's
-// secret out of the browser. Setup: lib/README-newsletter.md
+// Receives newsletter signups from the contact form and saves them to the Google Sheet.
+// Going through the server keeps the Google credentials out of the browser.
+// Setup: lib/README-newsletter.md
 
 const EMAIL_PATTERN = /^[a-z0-9][^\s@]*@[^\s@]+\.[^\s@]+$/i;
 const MAX_EMAIL_LENGTH = 254;
 const MAX_FIELD_LENGTH = 200;
-const SCRIPT_TIMEOUT_MS = 10_000;
 
 function failure(error: string, status: number) {
   return NextResponse.json({ ok: false, error }, { status });
@@ -18,10 +18,12 @@ function text(value: unknown) {
 }
 
 export async function POST(request: Request) {
-  const scriptUrl = process.env.NEWSLETTER_SCRIPT_URL;
-  const secret = process.env.NEWSLETTER_SCRIPT_SECRET;
-  if (!scriptUrl || !secret) {
-    console.error("Missing NEWSLETTER_SCRIPT_URL or NEWSLETTER_SCRIPT_SECRET.");
+  const clientEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
+  // Hosting dashboards often store the key's line breaks as a literal "\n".
+  const privateKey = process.env.GOOGLE_SERVICE_ACCOUNT_KEY?.replace(/\\n/g, "\n");
+  const spreadsheetId = process.env.NEWSLETTER_SHEET_ID;
+  if (!clientEmail || !privateKey || !spreadsheetId) {
+    console.error("Missing GOOGLE_SERVICE_ACCOUNT_EMAIL, GOOGLE_SERVICE_ACCOUNT_KEY or NEWSLETTER_SHEET_ID.");
     return failure("not_configured", 503);
   }
 
@@ -45,15 +47,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    // Apps Script answers a POST with a redirect to the result, which fetch follows.
-    const response = await fetch(scriptUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ secret, email, name, role }),
-      signal: AbortSignal.timeout(SCRIPT_TIMEOUT_MS),
-    });
-    const result = await response.json();
-    if (result?.ok !== true) throw new Error(`Apps Script error: ${result?.error}`);
+    await saveSignup({ email, name, role }, { clientEmail, privateKey, spreadsheetId });
   } catch (error) {
     console.error("Newsletter signup failed.", error);
     return failure("signup_failed", 502);
