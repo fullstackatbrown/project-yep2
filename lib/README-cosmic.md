@@ -32,3 +32,4 @@ Good luck!
 
 - Media / Gallery page: see `app/media/README.md` for its object types and how to add albums.
 - Team page: see `app/team/README.md` for its object types and how to add people.
+- About page: see `app/about/README.md` for its object type and fields.

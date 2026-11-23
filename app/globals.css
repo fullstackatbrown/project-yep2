@@ -26,6 +26,8 @@
 
   /* YEP National logo strip: slides one full copy of the list, then loops */
   --animate-marquee: marquee 40s linear infinite;
+  /* About page photo strip: same loop, slower because the photos are much wider than the logos */
+  --animate-marquee-slow: marquee 60s linear infinite;
 
   @keyframes marquee {
     from { transform: translateX(0); }
