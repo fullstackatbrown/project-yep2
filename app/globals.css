@@ -28,10 +28,48 @@
   --animate-marquee: marquee 40s linear infinite;
   /* About page photo strip: same loop, slower because the photos are much wider than the logos */
   --animate-marquee-slow: marquee 60s linear infinite;
+  /* Shared scroll reveal: one motion language for the home page, no animation library */
+  --animate-reveal-up: reveal-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 
   @keyframes marquee {
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }
+  }
+
+  @keyframes reveal-up {
+    from { opacity: 0; translate: 0 12px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+}
+
+/* Reveal is applied by a client component after mount; the base markup stays visible. */
+@layer utilities {
+  .reveal-pending {
+    opacity: 0;
+  }
+
+  .reveal-in {
+    animation: var(--animate-reveal-up);
+  }
+}
+
+::selection {
+  background: var(--color-yep-yellow);
+  color: var(--color-yep-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-pending,
+  .reveal-in {
+    animation: none;
+    opacity: 1;
+    translate: none;
   }
 }
 

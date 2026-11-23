@@ -1,6 +1,10 @@
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
+import UpcomingEvents from "./events/UpcomingEvents";
 import { accentButton, primaryButton } from "./layout/shared/buttons";
+import CountUp from "./layout/shared/CountUp";
+import Reveal from "./layout/shared/Reveal";
+import SectionHeading from "./layout/shared/SectionHeading";
 import brownLogo from "@/public/universities/brown.png";
 import yaleLogo from "@/public/universities/yale.png";
 import ucsdLogo from "@/public/universities/ucsd.png";
@@ -27,10 +31,12 @@ const programs = [
   },
 ];
 
+// Stats split into prefix/value/suffix so CountUp can animate the number and leave
+// the currency sign and "k+" as text.
 const stats = [
-  { value: "17+", label: "high schools in partnership" },
-  { value: "115+", label: "high school entrepreneurs each year" },
-  { value: "$1k+", label: "grants invested in students' businesses" },
+  { prefix: "", value: 17, suffix: "+", label: "high schools in partnership" },
+  { prefix: "", value: 115, suffix: "+", label: "high school entrepreneurs each year" },
+  { prefix: "$", value: 1, suffix: "k+", label: "grants invested in students' businesses" },
 ];
 
 // YEP National chapters. To add one: put the file in public/universities/, import it above,
@@ -48,6 +54,10 @@ const heroImage = ""; // e.g. "/hero.jpg" from /public
 // Same content width + side padding as the Header, Footer and ContactForm.
 const container = "mx-auto max-w-7xl px-4 md:px-12";
 
+// Re-fetch from Cosmic at most once a minute, so edits in the dashboard (and the
+// automatic drop of past events) show up quickly without hitting Cosmic on every visit.
+export const revalidate = 60;
+
 export default function Home() {
   return (
     <div>
@@ -64,6 +74,13 @@ export default function Home() {
           />
         )}
 
+        {/* Soft yellow glow + faint dot grid: keeps the empty hero from reading as a grey box.
+            Sits under the copy and ignores pointer events. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,var(--color-yep-yellow-100),transparent_65%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle,var(--color-yep-navy)_1px,transparent_1px)] bg-size-[24px_24px] opacity-[0.04]" />
+        </div>
+
         <div className={`relative z-10 w-full pb-12 md:pb-16 ${container}`}>
           <h1 className="max-w-2xl text-3xl font-light leading-tight text-yep-ink md:text-5xl">
             Support the next generation of entrepreneurs.
@@ -78,28 +95,33 @@ export default function Home() {
       <section className="py-12 md:py-16">
         <div className={`flex flex-col gap-8 md:flex-row md:items-start md:gap-12 ${container}`}>
           <div className="flex shrink-0 flex-col items-start gap-3 md:basis-1/5 md:items-center">
-            <h2 className="text-lg text-yep-ink">
-              Who We Are
-            </h2>
+            <SectionHeading title="Who We Are" />
             <Link href="/about" className={accentButton}>
               Learn More
             </Link>
           </div>
-          <p className="text-2xl font-bold leading-tight text-yep-ink md:basis-4/5 md:text-4xl">
-            Lorem ipsum <span className="text-yep-navy">dolor sit amet</span>{" "}
-            consectetur adipiscing elit atque. Voluptas corrupti fuga eiusmod
-            nostrud <span className="text-yep-yellow">eiusmod</span> id cillum
-            qui deserunt fugiat occaecat assumenda.
-          </p>
+          <Reveal className="md:basis-4/5">
+            <p className="text-2xl font-bold leading-tight text-yep-ink md:text-4xl">
+              Lorem ipsum <span className="text-yep-navy">dolor sit amet</span>{" "}
+              consectetur adipiscing elit atque. Voluptas corrupti fuga eiusmod
+              nostrud <span className="text-yep-yellow">eiusmod</span> id cillum
+              qui deserunt fugiat occaecat assumenda.
+            </p>
+          </Reveal>
         </div>
       </section>
+
+      {/* Upcoming Events */}
+      <UpcomingEvents />
 
       {/* Stats */}
       <section className="bg-linear-to-r from-white to-yep-yellow-300 py-12 md:py-16">
         <div className={`grid grid-cols-1 gap-10 text-center md:grid-cols-3 ${container}`}>
           {stats.map((stat) => (
             <div key={stat.label}>
-              <p className="text-5xl text-yep-navy md:text-6xl">{stat.value}</p>
+              <p className="text-5xl text-yep-navy md:text-6xl">
+                <CountUp prefix={stat.prefix} value={stat.value} suffix={stat.suffix} />
+              </p>
               <p className="mt-2 text-lg text-yep-ink md:text-xl">{stat.label}</p>
             </div>
           ))}
@@ -107,7 +129,7 @@ export default function Home() {
       </section>
 
       {/* Programs */}
-      <section id="programs" className="py-12 md:py-16">
+      <section id="programs" className="scroll-mt-28 py-12 md:py-16">
         <div className={container}>
           <div className="grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-8">
             {programs.map((program) => (
@@ -146,7 +168,7 @@ export default function Home() {
       {/* YEP National: logos slide by continuously, like a conveyor belt */}
       <section
         aria-labelledby="yep-national-heading"
-        className="overflow-hidden bg-white bg-[radial-gradient(ellipse_at_center,var(--color-yep-yellow-300),transparent_70%)] py-12 md:py-16"
+        className="group overflow-hidden bg-white bg-[radial-gradient(ellipse_at_center,var(--color-yep-yellow-300),transparent_70%)] py-12 md:py-16"
       >
         <h2 id="yep-national-heading" className="sr-only">
           YEP National chapters
@@ -156,7 +178,7 @@ export default function Home() {
           {/* Two identical copies of the logos sliding by -50% lands copy 2 exactly where copy 1 began
               A css animation can't be inifinite as it will jump back to the beginning,
               so the loop repeated on 2 copies. */}
-          <div className="flex w-max animate-marquee motion-reduce:animate-none">
+          <div className="flex w-max animate-marquee group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused] motion-reduce:animate-none">
             {[false, true].map((isCopy) => (
               <ul
                 key={String(isCopy)}
