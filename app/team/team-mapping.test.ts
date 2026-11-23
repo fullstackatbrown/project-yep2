@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { defaultTeamPage, formatClassYear, mapRoster, mapTeamPage, type CosmicTeamMember } from "./team-mapping";
+import {
+  defaultTeamPage,
+  formatClassYear,
+  mapRoster,
+  mapTeamDescriptions,
+  mapTeamPage,
+  type CosmicTeamMember,
+} from "./team-mapping";
 
 const leader: CosmicTeamMember = {
   id: "l1",
@@ -100,6 +107,25 @@ describe("mapTeamPage", () => {
     ).toEqual({
       groupPhoto: { url: "https://imgix.cosmicjs.com/group.jpg", alt: "Everyone at Demo Day" },
       groupPhotoCaption: "Our team, Fall 2026",
+    });
+  });
+
+  describe("mapTeamDescriptions", () => {
+    it("maps descriptions by the exact team title and trims whitespace", () => {
+      expect(
+        mapTeamDescriptions([
+          { title: " Marketing ", metadata: { description: "  We support student ventures.  " } },
+        ]),
+      ).toEqual([{ team: "Marketing", description: "We support student ventures." }]);
+    });
+
+    it("ignores entries with a blank title or description", () => {
+      expect(
+        mapTeamDescriptions([
+          { title: "Marketing", metadata: { description: " " } },
+          { title: " ", metadata: { description: "A description" } },
+        ]),
+      ).toEqual([]);
     });
   });
 

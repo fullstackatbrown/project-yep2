@@ -1,7 +1,14 @@
 import { cosmic } from "@/lib/cosmic";
-import { mapRoster, mapTeamPage, type CosmicTeamMember, type CosmicTeamPage } from "./team-mapping";
+import {
+  mapRoster,
+  mapTeamDescriptions,
+  mapTeamPage,
+  type CosmicTeamDescription,
+  type CosmicTeamMember,
+  type CosmicTeamPage,
+} from "./team-mapping";
 import { placeholderRoster } from "./team-placeholders";
-import type { TeamPageContent, TeamRoster } from "./team-types";
+import type { TeamDescription, TeamPageContent, TeamRoster } from "./team-types";
 
 // Fetches the Team page's content from Cosmic (same approach as app/media/media-data.ts).
 // Object types and fields: see app/team/README.md.
@@ -31,6 +38,22 @@ export async function getTeamRoster(): Promise<TeamRoster> {
   }
 
   return placeholderRoster;
+}
+
+/** Team descriptions keyed by the exact team names used in the filter buttons. */
+export async function getTeamDescriptions(): Promise<TeamDescription[]> {
+  try {
+    const { objects } = await cosmic.objects
+      .find<CosmicTeamDescription>({ type: "team-descriptions" })
+      .status("published")
+      .props(["title", "metadata"])
+      .limit(100);
+
+    return mapTeamDescriptions(objects);
+  } catch (error) {
+    if (!isNotFound(error)) console.error("Couldn't load team descriptions from Cosmic:", error);
+    return [];
+  }
 }
 
 /** Group photo and its caption; any blank field keeps its default. */

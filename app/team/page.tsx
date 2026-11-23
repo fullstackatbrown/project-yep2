@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import TeamDirectory from "./TeamDirectory";
-import { getTeamPage, getTeamRoster } from "./team-data";
+import { getTeamDescriptions, getTeamPage, getTeamRoster } from "./team-data";
 
 export const metadata: Metadata = { title: "Meet the Team | YEP!" };
 
@@ -39,10 +39,11 @@ function teamsHeading(count: number): string {
 }
 
 export default async function Page() {
-  // Both requests run at the same time
-  const [{ leaders, members, teams }, { groupPhoto, groupPhotoCaption }] = await Promise.all([
+  // All page content requests run at the same time.
+  const [{ leaders, members, teams }, { groupPhoto, groupPhotoCaption }, teamDescriptions] = await Promise.all([
     getTeamRoster(),
     getTeamPage(),
+    getTeamDescriptions(),
   ]);
 
   return (
@@ -129,10 +130,12 @@ export default async function Page() {
       {/* Teams: filter pills + member grid */}
       <section aria-labelledby="teams-heading" className="pt-12 sm:pt-16 md:pt-24">
         <div className={container}>
-          <h2 id="teams-heading" className={sectionHeading}>
-            {teamsHeading(teams.length)}
-          </h2>
-          <TeamDirectory teams={teams} members={members} />
+          <TeamDirectory
+            teams={teams}
+            members={members}
+            heading={teamsHeading(teams.length)}
+            teamDescriptions={teamDescriptions}
+          />
         </div>
       </section>
 
