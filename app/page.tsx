@@ -132,7 +132,7 @@ export default async function Home() {
                         alt={program.image.alt}
                         fill
                         sizes="(min-width: 768px) 33vw, 100vw"
-                        className="object-cover"
+                        className="object-cover transition-transform duration-500 ease-out hover:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100"
                       />
                     )}
                   </div>

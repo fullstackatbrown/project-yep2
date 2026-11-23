@@ -59,7 +59,7 @@ export default function WhoWeAre({ description, image }: Props) {
                     alt={image.alt}
                     fill
                     sizes="(min-width: 1024px) 40vw, 100vw"
-                    className="object-cover"
+                    className="object-cover transition-transform duration-500 ease-out hover:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100"
                   />
                 </div>
               </figure>
