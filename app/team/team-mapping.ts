@@ -1,4 +1,4 @@
-import type { Leader, Member, TeamImage, TeamPageContent, TeamRoster } from "./team-types";
+import type { Leader, Member, TeamDescription, TeamImage, TeamPageContent, TeamRoster } from "./team-types";
 
 // Converts Cosmic responses into the types in team-types.ts. Kept separate from team-data.ts
 // (which does the fetching) so it can be unit tested without Cosmic credentials.
@@ -32,6 +32,13 @@ export type CosmicTeamPage = {
     group_photo?: CosmicImage | null;
     group_photo_alt?: string | null;
     group_photo_caption?: string | null;
+  } | null;
+};
+
+export type CosmicTeamDescription = {
+  title: string;
+  metadata?: {
+    description?: string | null;
   } | null;
 };
 
@@ -102,6 +109,15 @@ export function mapRoster(objects: CosmicTeamMember[]): TeamRoster {
   const teams = [...new Set(members.map((m) => m.team).filter((team): team is string => team !== null))];
 
   return { leaders, members, teams };
+}
+
+/** Keeps only descriptions with both a team title and nonblank description. */
+export function mapTeamDescriptions(objects: CosmicTeamDescription[]): TeamDescription[] {
+  return objects.flatMap((object) => {
+    const team = text(object.title);
+    const description = text(object.metadata?.description);
+    return team && description ? [{ team, description }] : [];
+  });
 }
 
 /** Fills in any blank team-page field with the default. Pass null when there's no team-page object. */

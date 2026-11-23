@@ -2,24 +2,39 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import type { Member } from "./team-types";
+import type { Member, TeamDescription } from "./team-types";
 
 type Props = {
   teams: string[];
   members: Member[];
+  heading: string;
+  teamDescriptions: TeamDescription[];
 };
 
 /**
  * Team filter pills + the member card grid ("Our six teams" section).
  * Lives in its own client file because the pills need state, while page.tsx stays a server component.
  */
-export default function TeamDirectory({ teams, members }: Props) {
+export default function TeamDirectory({ teams, members, heading, teamDescriptions }: Props) {
   const [activeTeam, setActiveTeam] = useState<string | null>(null); // null = "All"
   const visible = activeTeam ? members.filter((m) => m.team === activeTeam) : members;
+  const activeDescription = activeTeam
+    ? teamDescriptions.find((item) => item.team === activeTeam)?.description ??
+      `[${activeTeam.startsWith("[") && activeTeam.endsWith("]") ? activeTeam.slice(1, -1) : activeTeam} Description]`
+    : null;
 
   return (
     <>
-      <div role="group" aria-label="Filter members by team" className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden">
+      <h2 id="teams-heading" className="text-2xl font-semibold leading-tight tracking-tight text-[#1b2a6b] md:text-3xl">
+        {activeTeam ?? heading}
+      </h2>
+      {activeDescription && (
+        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#3a3a44] sm:text-base">
+          {activeDescription}
+        </p>
+      )}
+
+      <div role="group" aria-label="Filter members by team" className="mt-5 flex flex-wrap gap-2">
         <FilterPill label="All" pressed={activeTeam === null} onClick={() => setActiveTeam(null)} />
         {teams.map((team) => (
           <FilterPill key={team} label={team} pressed={activeTeam === team} onClick={() => setActiveTeam(team)} />
@@ -53,7 +68,7 @@ function FilterPill({ label, pressed, onClick }: { label: string; pressed: boole
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`h-10 shrink-0 whitespace-nowrap rounded-lg border-2 px-4 lg:h-9 text-[13px] font-semibold text-[#1b2a6b] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b2a6b] ${
+      className={`h-11 shrink-0 whitespace-nowrap rounded-lg border-2 px-4 text-[13px] font-semibold text-[#1b2a6b] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b2a6b] sm:h-10 lg:h-9 ${
         pressed ? "border-[#1b2a6b] bg-yep-dark-yellow" : "border-yep-beige bg-white hover:border-[#1b2a6b] hover:bg-yep-cream"
       }`}
     >

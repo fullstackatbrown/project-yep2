@@ -30,6 +30,11 @@ export type TeamRoster = {
   teams: string[]; // filter pills, in order
 };
 
+export type TeamDescription = {
+  team: string;
+  description: string;
+};
+
 export type TeamPageContent = {
   groupPhoto: TeamImage | null;
   groupPhotoCaption: string;
