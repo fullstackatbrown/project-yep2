@@ -1,5 +1,5 @@
-// Shapes of the data the media page displays. Whatever the data source is (placeholder file now,
-// Cosmic later), it should be converted into these types so the components never need to change.
+// Shapes of the data the media page displays. Whatever the data source is (Cosmic, or the
+// placeholders in media-placeholders.ts), it is converted into these types so the components never change.
 // A `null` field means "not provided" and the UI simply leaves that piece out.
 
 export type MediaImage = {
@@ -32,10 +32,23 @@ export type Photo = {
   student: StudentContact | null;
 };
 
+// Page-level content outside the albums: the hero photo, featured video and Instagram link.
+export type MediaPageContent = {
+  // null shows the "Image" placeholder box
+  heroImage: MediaImage | null;
+  video: {
+    // A YouTube/Vimeo embed link, e.g. "https://www.youtube.com/embed/<id>"; null shows "Video coming soon"
+    embedUrl: string | null;
+    title: string;
+    description: string;
+  };
+  instagramUrl: string;
+};
+
 export type Album = {
   id: string;
   title: string;
-  // Should match one of `categories` in media-data.ts so the filter buttons find it
+  // Should match one of `categories` in media-placeholders.ts so the filter buttons find it
   category: string;
   // e.g. "Fall 2026"; every distinct season becomes an option in the Year dropdown
   season: string;

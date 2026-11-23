@@ -1,109 +1,55 @@
-import type { Album, Photo, StudentContact } from "./media-types";
+import { cosmic } from "@/lib/cosmic";
+import {
+  mapAlbum,
+  mapMediaPage,
+  type CosmicAlbum,
+  type CosmicMediaPage,
+} from "./media-mapping";
+import { placeholderAlbums } from "./media-placeholders";
+import type { Album, MediaPageContent } from "./media-types";
 
-// Placeholder gallery content. Once these albums are actually in Cosmic, replace this file
-// with a fetch that maps Cosmic objects to these types, like app/marketplace/marketplace-data.ts.
+// Fetches the media page's content from Cosmic (same approach as app/marketplace/marketplace-data.ts).
+// Object types and fields: see app/media/README.md.
 
-// Filter buttons in the Albums section, in display order ("All" is added automatically).
-export const categories = [
-  "YEP 1.0",
-  "YEP 2.0",
-  "Summer Camp",
-  "Workshops",
-  "Marketplace",
-  "Student Businesses",
-];
-
-// Repeating tile shapes so placeholder albums look like a real masonry grid. `placeholderPhotos()`
-// cycles through this list, which makes the heights look random.
-const shapes: Photo["shape"][] = ["tall", "square", "wide", "tall", "square", "tall", "wide", "tall"];
-
-// Two example contacts: one with every field filled in, one with some fields missing,
-// so both versions of the pop-out card can be checked.
-const sampleStudents: StudentContact[] = [
-  {
-    name: "[Student name]",
-    business: "[Business name]",
-    email: "student@example.com",
-    linkedin: "https://www.linkedin.com/",
-    marketplaceSlug: "example-business",
-  },
-  {
-    name: "[Student name]",
-    business: "[Business name]",
-    email: "student@example.com",
-    linkedin: null,
-    marketplaceSlug: null,
-  },
-];
-
-// Picks which sample student (if any) appears on photo number `i`: in every group of six photos,
-// the 3rd shows the first sample student and the 6th shows the second.
-function sampleStudentFor(i: number): StudentContact | null {
-  if (i % 6 === 2) return sampleStudents[0];
-  if (i % 6 === 5) return sampleStudents[1];
-  return null;
+// Cosmic answers "no objects found" with a 404 error rather than an empty list.
+function isNotFound(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "status" in error && error.status === 404;
 }
 
-// Builds `count` placeholder photos for an album. To use a real photo, set `image` to
-// something like { url: "/media/1.jpg", alt: "..." } with the file in /public.
-function placeholderPhotos(albumId: string, count: number): Photo[] {
-  return Array.from({ length: count }, (_, i) => ({
-    id: `${albumId}-${i + 1}`,
-    image: null,
-    shape: shapes[i % shapes.length],
-    caption: i === 1 ? "[Caption: who and what]" : null, // only the 2nd photo has a caption
-    credit: i % 3 === 0 ? "[Photographer name]" : null, // every 3rd photo has a credit
-    student: sampleStudentFor(i),
-  }));
+/**
+ * All published albums, in the order set in the Cosmic dashboard.
+ * Falls back to the placeholder albums when there are none yet or Cosmic can't be reached,
+ * so the page never breaks.
+ */
+export async function getAlbums(): Promise<Album[]> {
+  try {
+    const { objects } = await cosmic.objects
+      .find<CosmicAlbum>({ type: "media-albums" })
+      .status("published")
+      .props(["id", "slug", "title", "metadata"])
+      .sort("order")
+      .limit(100);
+
+    if (objects.length > 0) return objects.map(mapAlbum);
+  } catch (error) {
+    if (!isNotFound(error)) console.error("Couldn't load media albums from Cosmic:", error);
+  }
+
+  return placeholderAlbums;
 }
 
-export const albums: Album[] = [
-  {
-    id: "student-marketplace",
-    title: "[Student Marketplace]",
-    category: "Marketplace",
-    season: "[Season Year]",
-    cover: null,
-    photos: placeholderPhotos("student-marketplace", 24),
-  },
-  {
-    id: "fall-incubator-kickoff",
-    title: "[Fall Incubator kickoff]",
-    category: "YEP 1.0",
-    season: "[Season Year]",
-    cover: null,
-    photos: placeholderPhotos("fall-incubator-kickoff", 18),
-  },
-  {
-    id: "summer-camp-week-1",
-    title: "[Summer Camp week 1]",
-    category: "Summer Camp",
-    season: "[Season Year]",
-    cover: null,
-    photos: placeholderPhotos("summer-camp-week-1", 32),
-  },
-  {
-    id: "pitch-workshop",
-    title: "[Pitch workshop]",
-    category: "Workshops",
-    season: "[Season Year]",
-    cover: null,
-    photos: placeholderPhotos("pitch-workshop", 12),
-  },
-  {
-    id: "demo-day",
-    title: "[Demo day]",
-    category: "YEP 2.0",
-    season: "[Season Year]",
-    cover: null,
-    photos: placeholderPhotos("demo-day", 20),
-  },
-  {
-    id: "founder-spotlights",
-    title: "[Founder spotlights]",
-    category: "Student Businesses",
-    season: "[Season Year]",
-    cover: null,
-    photos: placeholderPhotos("founder-spotlights", 15),
-  },
-];
+/** Hero photo, featured video and Instagram link; any blank field keeps its default. */
+export async function getMediaPage(): Promise<MediaPageContent> {
+  try {
+    // findOne's type parameters are <query type, result type>, so the result type goes second
+    const { object } = await cosmic.objects
+      .findOne<{ type: string }, CosmicMediaPage>({ type: "media-page" })
+      .status("published")
+      .props(["metadata"]);
+
+    return mapMediaPage(object);
+  } catch (error) {
+    if (!isNotFound(error)) console.error("Couldn't load the media page from Cosmic:", error);
+    return mapMediaPage(null);
+  }
+}
