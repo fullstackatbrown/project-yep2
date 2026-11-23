@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "imgix.cosmicjs.com",
       },
+      // Fallback used when Cosmic media has no imgix_url
+      {
+        protocol: "https",
+        hostname: "cdn.cosmicjs.com",
+      },
     ],
   },
 };

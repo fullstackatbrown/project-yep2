@@ -30,6 +30,9 @@
   --animate-marquee-slow: marquee 60s linear infinite;
   /* Shared scroll reveal: one motion language for the home page, no animation library */
   --animate-reveal-up: reveal-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* One-time entrance for sections already on screen at load, where a scroll reveal would hide
+     content the visitor can see. Slower than the scroll reveal so it is actually noticeable. */
+  --animate-reveal-up-slow: reveal-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
 
   @keyframes marquee {
     from { transform: translateX(0); }
