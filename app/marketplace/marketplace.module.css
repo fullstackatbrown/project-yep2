@@ -1,0 +1,222 @@
+/*
+The founder + product block is re-keyed whenever the selected business changes,
+so this fades it in and makes the swap register as one deliberate update.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  .detail {
+    animation: detail-in 320ms ease-out both;
+  }
+}
+
+@keyframes detail-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* The backdrop photo fades in when a different business is selected. */
+@media (prefers-reduced-motion: no-preference) {
+  .backdrop {
+    animation: backdrop-in 420ms ease-out both;
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Body text rises into place the first time it scrolls into view. */
+.reveal {
+  transition:
+    opacity 650ms ease-out,
+    transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.revealHidden {
+  opacity: 0;
+  transform: translateY(2.5rem);
+}
+
+.revealShown {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    transition: none;
+  }
+}
+
+/* Page header entrance on first paint. */
+@media (prefers-reduced-motion: no-preference) {
+  .intro {
+    animation: intro-in 550ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .introDelay {
+    animation-delay: 120ms;
+  }
+}
+
+@keyframes intro-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* The opening fills the available window, but never clips growing content. */
+.opening {
+  min-height: calc(100dvh - 4rem);
+  display: flex;
+  flex-direction: column;
+}
+.showcase {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding-top: 0.75rem;
+  color: var(--color-yep-navy);
+}
+.selectorLabel { font-size: 0.875rem; font-weight: 600; }
+.desktopSelector, .hero { display: none; }
+.businessGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+.tile {
+  grid-column: span 2;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-yep-navy) 35%, transparent);
+  border-radius: 0.75rem;
+  background: white;
+  text-align: left;
+  cursor: pointer;
+}
+.tile:last-child:nth-child(odd) { grid-column: 2 / span 2; }
+.tile[aria-pressed="true"] { outline: 3px solid var(--color-yep-navy); outline-offset: 1px; }
+.tile:hover { background: var(--color-yep-yellow-100); }
+.tileImage { position: relative; display: flex; aspect-ratio: 3 / 2; background: #f5f5f5; }
+.founderBadge {
+  position: relative;
+  align-self: flex-start;
+  margin: 0.5rem;
+  padding: 0.2rem 0.4rem;
+  border-radius: 0.35rem;
+  background: var(--color-yep-yellow-300);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.tileCopy { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.65rem; font-size: 0.875rem; overflow-wrap: anywhere; }
+.scrollCue { display: flex; justify-content: center; padding: 1rem; }
+.scrollCue a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  color: white;
+  background: var(--color-yep-navy);
+  border: 1px solid var(--color-yep-navy);
+  box-shadow: 0 2px 5px rgb(0 0 0 / 12%);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.scrollCue a:hover { background: var(--color-yep-navy-700); text-decoration: underline; }
+.tile:focus-visible, .businessButton:focus-visible, .arrow:focus-visible, .scrollCue a:focus-visible {
+  outline: 3px dashed var(--color-yep-navy);
+  outline-offset: 3px;
+}
+@media (min-width: 560px) {
+  .businessGrid[data-columns="3"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .businessGrid[data-columns="3"] .tile { grid-column: span 2; }
+  .businessGrid[data-columns="3"] .tile:last-child:nth-child(3n + 1) { grid-column: 3 / span 2; }
+  .businessGrid[data-columns="3"] .tile:nth-last-child(2):nth-child(3n + 1) { grid-column: 2 / span 2; }
+}
+@media (min-width: 768px) {
+  .opening { min-height: calc(100dvh - 6.25rem); }
+  .showcase { padding-top: 0; }
+  .mobileSelector { display: none; }
+  .desktopSelector { display: block; }
+  .selectorToolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; margin-bottom: 0.5rem; }
+  .navigation { display: flex; align-items: center; gap: 0.5rem; }
+  .arrow { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--color-yep-navy); border-radius: 50%; background: white; font-size: 1.25rem; cursor: pointer; }
+  .arrow:hover:not(:disabled) { color: white; background: var(--color-yep-navy); }
+  .arrow:disabled { opacity: 0.3; cursor: default; }
+  /* Padding leaves room for focus rings inside the clipped moving strip. */
+  .selectorViewport { overflow: hidden; padding: 6px; margin: -6px; }
+  .selectorTrack {
+    --selector-gap: 0.75rem;
+    --slot-width: calc((100% - (var(--visible-count) - 1) * var(--selector-gap)) / var(--visible-count));
+    display: flex;
+    gap: var(--selector-gap);
+    transform: translateX(calc(-1 * var(--window-start) * (var(--slot-width) + var(--selector-gap))));
+    transition: transform 250ms ease-in-out;
+  }
+  .businessButton {
+    flex: 0 0 var(--slot-width);
+    min-width: 0;
+    min-height: 3.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--color-yep-navy) 40%, transparent);
+    border-radius: 0.6rem;
+    background: rgb(255 255 255 / 65%);
+    text-align: left;
+    font-size: 0.875rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  .businessButton:hover { background: white; border-color: var(--color-yep-navy); }
+  .businessButton[aria-pressed="true"] { background: var(--color-yep-navy); color: white; border-color: var(--color-yep-navy); }
+  .hero { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(1.5rem, 4vw, 4rem); padding: 1.25rem 0 0.5rem; }
+  .heroImage { width: 100%; height: clamp(12rem, calc(100dvh - 30rem), 26rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .selectorTrack { transition: none; }
+}
+
+
+/* Feedback belongs to business selection controls, not decorative imagery. */
+@media (prefers-reduced-motion: no-preference) {
+  .tile, .businessButton {
+    transition: transform 160ms ease-out, box-shadow 160ms ease-out,
+      background-color 160ms ease-out, border-color 160ms ease-out;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tile:hover, .businessButton:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 2px 4px rgb(11 26 85 / 14%);
+    }
+  }
+  .tile:active, .businessButton:active {
+    transform: scale(0.99);
+    box-shadow: none;
+  }
+}

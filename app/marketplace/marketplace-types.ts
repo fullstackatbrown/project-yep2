@@ -14,5 +14,7 @@ export type MarketplaceBusiness = {
   productName: string;
   productDescription: string;
   productImage: MarketplaceImage | null;
+  // Wide image for the showcase panel; falls back to productImage when unset.
+  heroImage: MarketplaceImage | null;
   purchaseUrl: string | null;
 };
