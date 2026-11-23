@@ -17,7 +17,7 @@ export type CosmicEvent = {
 // Dates are calendar dates, so all display formatting happens in UTC on a Date created
 // from the Y/M/D numbers. Reading local getters would shift the day for other time zones.
 const monthFormat = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" });
-const weekdayFormat = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" });
+const weekdayFormat = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" });
 const fullFormat = new Intl.DateTimeFormat("en-US", {
   month: "long",
   day: "numeric",
@@ -88,11 +88,13 @@ function formatDate(parts: DateParts, today: string): EventDate {
 
   return {
     iso: parts.iso,
-    // "TODAY" replaces the month line, so the component never does date math.
-    month: parts.iso === today ? "TODAY" : monthFormat.format(utc).toUpperCase(),
+    month: monthFormat.format(utc).toUpperCase(),
     day: String(parts.day).padStart(2, "0"),
     weekday: weekdayFormat.format(utc).toUpperCase(),
     full: fullFormat.format(utc),
+    // The row shows a "Today" pill next to the weekday; keeping the flag here means the
+    // component never has to compare dates (or know about time zones).
+    isToday: parts.iso === today,
   };
 }
 

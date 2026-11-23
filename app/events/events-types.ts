@@ -2,10 +2,11 @@
 
 export type EventDate = {
   iso: string; // "2026-03-14" — for <time dateTime>
-  month: string; // "MAR", or "TODAY" when the event is today
+  month: string; // "MAR"
   day: string; // "14"
-  weekday: string; // "SAT"
+  weekday: string; // "SATURDAY" — the full name, shown on the row's meta line
   full: string; // "March 14, 2026" — screen-reader text
+  isToday: boolean; // drives the navy "Today" pill on the meta line
 };
 
 export type HomeEvent = {

@@ -120,10 +120,11 @@ describe("date display parts", () => {
 
     expect(fromTimestamp?.date).toEqual({
       iso: "2026-03-14",
-      month: "TODAY",
+      month: "MAR",
       day: "14",
-      weekday: "SAT",
+      weekday: "SATURDAY",
       full: "March 14, 2026",
+      isToday: true,
     });
     expect(fromDateOnly?.date).toEqual(fromTimestamp?.date);
   });
@@ -134,7 +135,7 @@ describe("date display parts", () => {
     expect(event?.date.day).toBe("04");
   });
 
-  it("only replaces the month with TODAY for the event happening today", () => {
+  it("marks only the event happening today with isToday", () => {
     const events = selectUpcomingEvents(
       [
         object("today", "Today", TODAY),
@@ -144,8 +145,11 @@ describe("date display parts", () => {
       TODAY,
     );
 
-    expect(events[0].date.month).toBe("TODAY");
+    expect(events[0].date.isToday).toBe(true);
+    expect(events[0].date.month).toBe("MAR");
+    expect(events[1].date.isToday).toBe(false);
     expect(events[1].date.month).toBe("MAR");
+    expect(events[2].date.isToday).toBe(false);
     expect(events[2].date.month).toBe("APR");
   });
 });

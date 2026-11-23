@@ -6,14 +6,15 @@ The "Upcoming Events" section on the home page comes from Cosmic (general Cosmic
 - `events-data.ts` fetches the published `events` objects and drops past events.
 - `events-mapping.ts` converts Cosmic's response into the types in `events-types.ts` (tested in
   `events-mapping.test.ts`).
-- `UpcomingEvents.tsx` renders the section on the server; `EventList.tsx` owns only the
-  collapse/expand state (tested in `EventList.test.tsx`).
+- `UpcomingEvents.tsx` fetches on the server; `EventsSection.tsx` renders the two-column section
+  (heading rail + event list) and owns only the collapse/expand state (tested in
+  `EventsSection.test.tsx`).
 - Events are calendar dates in `America/New_York`. An event stays visible all day on its date,
   then disappears. The home page re-fetches from Cosmic at most once a minute, so a past event
   is gone within a minute without a deploy.
 - Every field is optional. A blank title or missing/unreadable date skips that object instead of
   breaking the section. A blank or non-`http(s)` flyer link shows "Flyer coming soon" and the
-  card is not a link.
+  row is not a link.
 
 ### Object Type
 
@@ -26,7 +27,7 @@ it.
 
 | Key | Type | Notes |
 | --- | --- | --- |
-| Title (built-in) | — | The event name shown on the card |
+| Title (built-in) | — | The event name shown on the row |
 | `date` | Date | The day of the event. Date only, no time needed. |
 | `flyer_url` | Text Input | Full external `https://` URL to the flyer (Drive PDF, Instagram post…). Optional. |
 
@@ -34,9 +35,10 @@ it.
 
 - Only upcoming events appear, soonest first. Past events never render.
 - The first **4** are visible; **See more** reveals the rest and **See less** collapses them. The
-  toggle only appears with 5 or more events.
-- An event happening today shows **TODAY** in place of the month on its yellow date stub and sorts
-  first.
+  toggle only appears with 5 or more events, sits under the lede on desktop, and follows the list
+  on phones.
+- An event happening today keeps its month and adds a navy **Today** pill next to the weekday;
+  the row also sorts first.
 - If nothing is upcoming, the heading and lede stay and a dashed panel reads
   "No upcoming events — check back soon."
 
