@@ -20,7 +20,7 @@ export default async function Page({ searchParams }: PageProps<"/marketplace">) 
   return (
     <div className="bg-white text-yep-ink">
       <MarketplaceContent businesses={businesses} initialSlug={initialSlug}>
-        <div className="mx-auto max-w-7xl px-4 pb-5 pt-9 text-center md:px-12 md:pt-12">
+        <div className="mx-auto max-w-7xl px-4 pb-5 pt-6 text-center md:px-12 md:pt-8">
           <h1
             id="marketplace-heading"
             className={`${styles.intro} text-balance text-[clamp(1.875rem,4.5vw,3rem)] font-bold leading-tight tracking-tight`}

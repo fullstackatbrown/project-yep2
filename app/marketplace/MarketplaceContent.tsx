@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { MarketplaceBusiness } from "./marketplace-types";
 import Image from "next/image";
 import { accentButton } from "../layout/shared/buttons";
@@ -73,28 +73,42 @@ export default function MarketplaceContent({ businesses, initialSlug, children }
   );
   const count = businesses.length;
 
-  // Scroll cue visibility: shown while the founder section is still below the fold,
-  // hidden once the user has scrolled it up near the top (or after clicking the cue).
-  const [showCue, setShowCue] = useState(true);
+  const [windowStart, setWindowStart] = useState(() =>
+    Math.min(Math.max(0, businesses.length - 4),
+      Math.max(0, businesses.findIndex((business) => business.slug === initialSlug)))
+  );
+  const mobileRef = useRef<HTMLDivElement>(null);
+  const desktopRef = useRef<HTMLDivElement>(null);
+  const lastFocused = useRef<HTMLElement | null>(null);
 
+  // Keep keyboard users in the selector when its responsive presentation changes.
   useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      // Looked up on each pass because the details block is re-keyed on selection.
-      const founder = document.getElementById("marketplace-founder");
-      setShowCue(founder ? founder.getBoundingClientRect().top > 160 : true);
+    const media = window.matchMedia("(min-width: 768px)");
+    const rememberFocus = (event: FocusEvent) => {
+      if (event.target instanceof HTMLElement) lastFocused.current = event.target;
     };
-    const onScroll = () => {
-      if (frame === 0) frame = requestAnimationFrame(update);
+    const transferFocus = () => {
+      const hidden = media.matches ? mobileRef.current : desktopRef.current;
+      const visible = media.matches ? desktopRef.current : mobileRef.current;
+      if (lastFocused.current && hidden?.contains(lastFocused.current)) {
+        const target = visible?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]:not([inert])')
+          ?? visible?.querySelector<HTMLButtonElement>('button:not([disabled]):not([inert])');
+        target?.focus({ preventScroll: true });
+      }
     };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("focusin", rememberFocus);
+    media.addEventListener("change", transferFocus);
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (frame !== 0) cancelAnimationFrame(frame);
+      document.removeEventListener("focusin", rememberFocus);
+      media.removeEventListener("change", transferFocus);
     };
   }, []);
+
+  function selectBusiness(index: number) {
+    setSelectedIndex(index);
+    // A selection made on mobile must also be visible upon returning to desktop.
+    setWindowStart((start) => index < start ? index : index >= start + 4 ? index - 3 : start);
+  }
 
   if (count === 0) {
     return (
@@ -113,117 +127,88 @@ export default function MarketplaceContent({ businesses, initialSlug, children }
     <div>
       <section
         aria-labelledby="marketplace-heading"
-        className="bg-linear-to-b from-white via-yep-cream to-yep-yellow-300"
+        className={`${styles.opening} bg-linear-to-b from-white via-yep-cream to-yep-yellow-300`}
       >
         {children}
-
-        {/* Selected-business showcase: the panel shares the page's single background wash */}
-        <div className="relative isolate overflow-hidden text-yep-ink">
-          <div className="mx-auto flex max-w-7xl flex-col px-4 md:px-12">
-            {/* Clickable tab strip along the panel's top edge */}
-            <div
-              role="group"
-              aria-label="Choose a business"
-              className="flex gap-2 overflow-x-auto pt-7 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {businesses.map((business, index) => {
-                const selected = index === selectedIndex;
-                return (
-                  <button
-                    key={business.id}
-                    type="button"
-                    onClick={() => setSelectedIndex(index)}
-                    aria-current={selected ? "true" : undefined}
-                    className={`group flex min-w-[8.5rem] flex-1 cursor-pointer flex-col items-start rounded-b-lg border-t-2 px-2 pb-3 pt-3 text-left transition focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yep-navy active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 ${
-                      selected
-                        ? "border-yep-navy bg-linear-to-t from-neutral-900/12 via-neutral-900/6 to-neutral-900/0"
-                        : "border-yep-navy/20 hover:border-yep-navy/40 hover:bg-neutral-900/[0.03]"
-                    }`}
-                  >
-                    <span
-                      className={`whitespace-nowrap text-sm ${
-                        selected
-                          ? "font-bold text-yep-navy"
-                          : "font-semibold text-yep-navy/60 group-hover:text-yep-navy"
-                      }`}
-                    >
-                      {business.name}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="grid items-center gap-8 pb-10 pt-7 md:grid-cols-[1.15fr_1fr] md:gap-12 md:pb-12 md:pt-9">
-              <div className="max-w-2xl">
-                <h2
-                  id="marketplace-selected"
-                  aria-live="polite"
-                  className="text-balance text-[clamp(2rem,5vw,3.75rem)] font-bold leading-[1.05] tracking-tight text-yep-navy"
-                >
-                  {selectedBusiness.name}
-                </h2>
-                <p className="mt-3 max-w-2xl text-pretty text-[clamp(1.05rem,1.5vw,1.3rem)] leading-relaxed text-yep-ink/80">
-                  {selectedBusiness.shortDescription}
-                </p>
-              </div>
-
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-white/60 shadow-md ring-1 ring-yep-navy/10">
-                {selectedBusiness.heroImage ? (
-                  <Image
-                    key={selectedBusiness.id}
-                    src={selectedBusiness.heroImage.url}
-                    alt={selectedBusiness.heroImage.alt}
-                    fill
-                    loading="eager"
-                    sizes="(min-width: 768px) 45vw, 100vw"
-                    className={`object-cover ${styles.backdrop}`}
-                  />
-                ) : (
-                  <span className="absolute inset-0 flex items-center justify-center text-sm text-neutral-500">
-                    Image coming soon
+        <div className={`${styles.showcase} mx-auto w-full max-w-7xl px-4 md:px-12`}>
+          <div ref={mobileRef} className={styles.mobileSelector}>
+            <p className={styles.selectorLabel}>Choose a business</p>
+            {/* Future: consider a row cap and range navigation if the mobile grid grows too tall. */}
+            <div className={styles.businessGrid} data-columns={count >= 6 ? 3 : 2} role="group" aria-label="Choose a business">
+              {businesses.map((business, index) => (
+                <button key={business.id} type="button" aria-pressed={index === selectedIndex}
+                  onClick={() => selectBusiness(index)} className={styles.tile}>
+                  <span className={styles.tileImage}>
+                    {business.productImage ? (
+                      <Image src={business.productImage.url} alt="" fill sizes="(min-width: 560px) 33vw, 50vw" className="object-cover" />
+                    ) : <span className="m-auto text-xs text-neutral-600">Image coming soon</span>}
+                    <span className={styles.founderBadge}>{business.founderName}</span>
                   </span>
-                )}
+                  <span className={styles.tileCopy}>
+                    <span className="font-bold">{business.name}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div ref={desktopRef} className={styles.desktopSelector}>
+            <div className={styles.selectorToolbar}>
+              <p className={styles.selectorLabel}>Choose a business</p>
+              {count > 4 && (
+                <div className={styles.navigation}>
+                  <span className="text-sm" aria-live="polite" aria-atomic="true">Businesses {windowStart + 1}–{Math.min(windowStart + 4, count)} of {count}</span>
+                  <button type="button" className={styles.arrow} aria-label="Show previous business" aria-controls="marketplace-business-strip"
+                    disabled={windowStart === 0} onClick={() => setWindowStart((start) => Math.max(0, start - 1))}>←</button>
+                  <button type="button" className={styles.arrow} aria-label="Show next business" aria-controls="marketplace-business-strip"
+                    disabled={windowStart >= count - 4} onClick={() => setWindowStart((start) => Math.min(count - 4, start + 1))}>→</button>
+                </div>
+              )}
+            </div>
+            <div className={styles.selectorViewport}>
+              <div id="marketplace-business-strip" className={styles.selectorTrack} role="group" aria-label="Choose a business"
+                style={{ "--visible-count": Math.min(4, count), "--window-start": windowStart } as CSSProperties}>
+                {businesses.map((business, index) => (
+                  <button key={business.id} type="button" className={styles.businessButton}
+                    inert={index < windowStart || index >= windowStart + 4}
+                    aria-pressed={index === selectedIndex} onClick={() => selectBusiness(index)}>
+                    <span>{business.name}</span>
+                    <span aria-hidden="true">{index === selectedIndex ? "✓" : "↗"}</span>
+                  </button>
+                ))}
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Floating scroll cue: fixed to the bottom of the viewport, fading out once the founder story is in view */}
-        <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center">
-          <a
-            href="#marketplace-founder"
-            aria-label="Go to the founder story"
-            aria-hidden={!showCue}
-            tabIndex={showCue ? 0 : -1}
-            onClick={(event) => {
-              const founder = document.getElementById("marketplace-founder");
-              if (!founder) return;
-              event.preventDefault();
-              const reduceMotion = window.matchMedia(
-                "(prefers-reduced-motion: reduce)",
-              ).matches;
-              founder.scrollIntoView({
-                behavior: reduceMotion ? "auto" : "smooth",
-                block: "start",
-              });
-              window.history.replaceState(null, "", "#marketplace-founder");
-            }}
-            className={`flex h-9 w-9 items-center justify-center rounded-full bg-yep-navy/75 text-white shadow-md backdrop-blur-sm transition-opacity duration-300 hover:bg-yep-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yep-navy motion-reduce:transition-none ${
-              showCue ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
-            } animate-bounce motion-reduce:animate-none`}
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 12 12"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden="true"
-            >
-              <path d="M2 4l4 4 4-4" />
-            </svg>
+          <div className={styles.hero}>
+            <div className="min-w-0 max-w-2xl">
+              <h2 id="marketplace-selected" aria-live="polite"
+                className="text-balance wrap-anywhere text-[clamp(2rem,4vw,3.5rem)] font-bold leading-[1.05] tracking-tight text-yep-navy">
+                {selectedBusiness.name}
+              </h2>
+              <p className="mt-3 text-pretty wrap-anywhere text-[clamp(1.05rem,1.5vw,1.3rem)] leading-relaxed text-yep-ink/80">
+                {selectedBusiness.shortDescription}
+              </p>
+            </div>
+            <div className={`${styles.heroImage} relative overflow-hidden rounded-2xl bg-white/60 shadow-md ring-1 ring-yep-navy/10`}>
+              {selectedBusiness.heroImage ? (
+                <Image key={selectedBusiness.id} src={selectedBusiness.heroImage.url} alt={selectedBusiness.heroImage.alt}
+                  fill loading="eager" sizes="(min-width: 1280px) 568px, 50vw" className={`object-cover ${styles.backdrop}`} />
+              ) : <span className="absolute inset-0 flex items-center justify-center text-sm text-neutral-500">Image coming soon</span>}
+            </div>
+          </div>
+        </div>
+        <div className={styles.scrollCue}>
+          <a href="#marketplace-founder" onClick={(event) => {
+            const founder = document.getElementById("marketplace-founder");
+            if (!founder) return;
+            event.preventDefault();
+            founder.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+            founder.focus({ preventScroll: true });
+            window.history.replaceState(null, "", "#marketplace-founder");
+          }}>
+            Explore the story &amp; product
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m2 3 6 6 6-6" /></svg>
           </a>
         </div>
       </section>
@@ -232,8 +217,9 @@ export default function MarketplaceContent({ businesses, initialSlug, children }
       <div key={selectedIndex} className={styles.detail}>
         <section
           id="marketplace-founder"
+          tabIndex={-1}
           aria-labelledby="marketplace-founder-heading"
-          className="scroll-mt-24 bg-white"
+          className="scroll-mt-20 bg-white md:scroll-mt-28"
         >
           <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 md:grid-cols-2 md:gap-16 md:px-12 md:py-16">
             <div>
@@ -279,8 +265,8 @@ export default function MarketplaceContent({ businesses, initialSlug, children }
           aria-labelledby="marketplace-product-heading"
           className="scroll-mt-24 bg-linear-to-br from-white to-yep-yellow md:bg-linear-to-r"
         >
-          <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 md:px-12 sm:grid-cols-2 sm:gap-x-[clamp(1.5rem,4.5vw,4rem)] sm:py-16">
-            <div className="sm:order-2">
+          <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 md:px-12 md:grid-cols-2 md:gap-16 md:py-16">
+            <div className="md:order-2">
               <RevealText>
                 <p className="text-xs font-medium uppercase tracking-widest text-yep-navy">
                   Product
@@ -317,13 +303,13 @@ export default function MarketplaceContent({ businesses, initialSlug, children }
                 </div>
               </RevealText>
             </div>
-            <div className="relative overflow-hidden mx-auto flex aspect-[4/3] w-full max-w-xs items-center justify-center rounded-2xl bg-neutral-200 text-sm text-neutral-500 shadow-md sm:order-1 sm:mx-0 sm:max-w-[32rem]">
+            <div className="relative overflow-hidden mx-auto flex aspect-[4/3] w-full max-w-xs items-center justify-center rounded-2xl bg-neutral-200 text-sm text-neutral-500 shadow-md md:order-1 md:mx-0 md:max-w-[32rem]">
               {selectedBusiness.productImage ? (
                 <Image
                   src={selectedBusiness.productImage.url}
                   alt={selectedBusiness.productImage.alt}
                   fill
-                  sizes="(min-width: 1174px) 512px, (min-width: 768px) calc(47.75vw - 3rem), (min-width: 640px) calc(47.75vw - 1rem), (min-width: 352px) 320px, calc(100vw - 2rem)"
+                  sizes="(min-width: 1174px) 512px, (min-width: 768px) calc(47.75vw - 3rem), (min-width: 352px) 320px, calc(100vw - 2rem)"
                   className={`object-cover transition-transform duration-500 hover:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100 ${styles.backdrop}`}
                 />
               ) : (
