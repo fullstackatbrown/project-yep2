@@ -90,7 +90,8 @@ so this fades it in and makes the swap register as one deliberate update.
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
+  padding-top: 0.75rem;
   color: var(--color-yep-navy);
 }
 .selectorLabel { font-size: 0.875rem; font-weight: 600; }
@@ -156,7 +157,7 @@ so this fades it in and makes the swap register as one deliberate update.
 }
 @media (min-width: 768px) {
   .opening { min-height: calc(100dvh - 6.25rem); }
-  .showcase { justify-content: flex-start; }
+  .showcase { padding-top: 0; }
   .mobileSelector { display: none; }
   .desktopSelector { display: block; }
   .selectorToolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; margin-bottom: 0.5rem; }
@@ -199,4 +200,23 @@ so this fades it in and makes the swap register as one deliberate update.
 }
 @media (prefers-reduced-motion: reduce) {
   .selectorTrack { transition: none; }
+}
+
+
+/* Feedback belongs to business selection controls, not decorative imagery. */
+@media (prefers-reduced-motion: no-preference) {
+  .tile, .businessButton {
+    transition: transform 160ms ease-out, box-shadow 160ms ease-out,
+      background-color 160ms ease-out, border-color 160ms ease-out;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tile:hover, .businessButton:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 2px 4px rgb(11 26 85 / 14%);
+    }
+  }
+  .tile:active, .businessButton:active {
+    transform: scale(0.99);
+    box-shadow: none;
+  }
 }

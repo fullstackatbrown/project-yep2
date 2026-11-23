@@ -173,7 +173,7 @@ export default function MarketplaceContent({ businesses, initialSlug, children }
                     inert={index < windowStart || index >= windowStart + 4}
                     aria-pressed={index === selectedIndex} onClick={() => selectBusiness(index)}>
                     <span>{business.name}</span>
-                    <span aria-hidden="true">{index === selectedIndex ? "✓" : "↗"}</span>
+                    {index === selectedIndex && <span aria-hidden="true">✓</span>}
                   </button>
                 ))}
               </div>
