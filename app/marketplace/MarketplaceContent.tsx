@@ -1,10 +1,9 @@
 "use client";
-import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { MarketplaceBusiness } from "./marketplace-types";
 import Image from "next/image";
-import DragTrack from "./DragTrack";
 import { accentButton } from "../layout/shared/buttons";
-import styles from "./carousel.module.css";
+import styles from "./marketplace.module.css";
 
 type Props = {
   businesses: MarketplaceBusiness[];
@@ -13,282 +12,315 @@ type Props = {
   initialSlug?: string;
 };
 
-type BusinessCardProps = {
-  business: MarketplaceBusiness;
-  selected: boolean;
+type RevealTextProps = {
+  children: ReactNode;
+  // milliseconds to stagger stacked lines
+  delay?: number;
 };
 
 /**
- * Each business card is governed by the html and css of this object. cardStyle and titleStyle may be updated as fitting. Since at selected card has special properties, we need to pass that in as a prop.
- * @param param0 whether or not it is selected, and the business information tied to the marketplace-business object
- * @returns 
+ * Fades and slides its children up the first time they scroll into view.
+ * Elements already on screen stay visible (no flash), and reduced-motion
+ * users skip the effect entirely.
  */
-function BusinessCard({ business, selected }: BusinessCardProps) {
-  const cardStyle = selected
-    ? "border-yep-yellow-300 bg-yep-yellow-100"
-    : "border-transparent bg-yep-yellow-100/60";
+function RevealText({ children, delay = 0 }: RevealTextProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(true);
 
-  const titleStyle = selected
-    ? "underline decoration-2 underline-offset-4"
-    : "";
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    // Only hide what starts below the fold, so nothing in view flashes.
+    if (element.getBoundingClientRect().top > window.innerHeight * 0.9) {
+      setShown(false);
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShown(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1, rootMargin: "0px 0px -10% 0px" },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <div className={`${styles.card} @container w-full min-w-0`}>
-      <div
-        className={`flex min-h-[min(var(--card-width),clamp(18rem,100dvh_-_22rem,38rem))] w-full flex-col items-center wrap-anywhere rounded-2xl border-2 px-[clamp(0.75rem,calc(32cqw_-_3rem),22cqw)] py-[clamp(1.5rem,3vw,2rem)] ${cardStyle}`}
-      >
-        <h3
-          className={`w-full text-[clamp(1.25rem,3vw,2.125rem)] font-bold leading-tight ${titleStyle}`}
-        >
-          {business.name}
-        </h3>
-        <p className="mt-[clamp(1.5rem,3.5vw,2.5rem)] w-full text-[clamp(1.125rem,3vw,1.6rem)] leading-snug">
-          {business.shortDescription}
-        </p>
-      </div>
+    <div
+      ref={ref}
+      className={`${styles.reveal} ${shown ? styles.revealShown : styles.revealHidden}`}
+      style={{ transitionDelay: shown ? `${delay}ms` : "0ms" }}
+    >
+      {children}
     </div>
   );
 }
 
 /**
- * Everything that dynamically updates when the carousel buttons are interacted with; i.e. product name and description, founder section, product section, and purchase button. Uses cosmic to be able to change dynamic values including images, text and links. Receives all businesses from the cosmic marketplace-data.ts connection
- * @param param0 all the businesses
- * @returns 
+ * Selected-business showcase. A full-bleed panel shows the current business, and the
+ * tab strip along its top edge swaps which one is selected — there is no carousel.
+ * Everything below (founder story, product, purchase link) follows the selection.
+ * Receives all businesses from the cosmic marketplace-data.ts connection.
  */
 export default function MarketplaceContent({ businesses, initialSlug, children }: Props) {
-  const [position, setPosition] = useState(() =>
+  const [selectedIndex, setSelectedIndex] = useState(() =>
     Math.max(0, businesses.findIndex((business) => business.slug === initialSlug))
   );
-  const [direction, setDirection] = useState<-1 | 1>();
   const count = businesses.length;
-  
-  // set the view to include the entireity of the marketplace header section persisting through vertical window resize
-  const gridRef = useRef<HTMLDivElement>(null);
-  const carouselRef = useRef<HTMLDivElement>(null);
-  const openingRef = useRef<HTMLDivElement>(null);
-  const [openingHeight, setOpeningHeight] = useState(0);
 
+  const [windowStart, setWindowStart] = useState(() =>
+    Math.min(Math.max(0, businesses.length - 4),
+      Math.max(0, businesses.findIndex((business) => business.slug === initialSlug)))
+  );
+  const mobileRef = useRef<HTMLDivElement>(null);
+  const desktopRef = useRef<HTMLDivElement>(null);
+  const lastFocused = useRef<HTMLElement | null>(null);
+
+  // Keep keyboard users in the selector when its responsive presentation changes.
   useEffect(() => {
-    const opening = openingRef.current;
-    if (!opening) return;
-    const observer = new ResizeObserver(() => setOpeningHeight(opening.offsetHeight));
-    observer.observe(opening);
-    return () => observer.disconnect();
-  }, [count]);
+    const media = window.matchMedia("(min-width: 768px)");
+    const rememberFocus = (event: FocusEvent) => {
+      if (event.target instanceof HTMLElement) lastFocused.current = event.target;
+    };
+    const transferFocus = () => {
+      const hidden = media.matches ? mobileRef.current : desktopRef.current;
+      const visible = media.matches ? desktopRef.current : mobileRef.current;
+      if (lastFocused.current && hidden?.contains(lastFocused.current)) {
+        const target = visible?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]:not([inert])')
+          ?? visible?.querySelector<HTMLButtonElement>('button:not([disabled]):not([inert])');
+        target?.focus({ preventScroll: true });
+      }
+    };
+    document.addEventListener("focusin", rememberFocus);
+    media.addEventListener("change", transferFocus);
+    return () => {
+      document.removeEventListener("focusin", rememberFocus);
+      media.removeEventListener("change", transferFocus);
+    };
+  }, []);
+
+  function selectBusiness(index: number) {
+    setSelectedIndex(index);
+    // A selection made on mobile must also be visible upon returning to desktop.
+    setWindowStart((start) => index < start ? index : index >= start + 4 ? index - 3 : start);
+  }
 
   if (count === 0) {
-    return <>{children}<p>No businesses are available yet. Check back soon.</p></>;
+    return (
+      <>
+        {children}
+        <p className="mx-auto max-w-7xl px-4 py-14 md:px-12">
+          No businesses are available yet. Check back soon.
+        </p>
+      </>
+    );
   }
 
-  function businessIndex(slot: number) {
-    return ((slot % count) + count) % count;
-  }
-  const selectedIndex = businessIndex(position);
   const selectedBusiness = businesses[selectedIndex];
-  // when the left or right button is clicked
-  function move(step: -1 | 1) {
-    if (count < 2) return;
-    setDirection(step);
-    setPosition((current) => current + step);
-  }  
-
-  function preserveSelectorFocus(event: FocusEvent<HTMLDivElement>) {
-    // Browsers blur a focused button when its layout becomes display:none.
-    if (event.relatedTarget || event.currentTarget.getClientRects().length > 0) return;
-    const nextControl = event.currentTarget === gridRef.current
-      ? carouselRef.current?.querySelector<HTMLButtonElement>("button")
-      : gridRef.current?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]');
-    nextControl?.focus({ preventScroll: true });
-  }
 
   return (
     <div>
-      <section aria-labelledby="marketplace-heading">
-        <div ref={openingRef} className="flow-root">
-          {children}
-          <div className="flow-root text-center">
-            <h2 id="marketplace-carousel" className="sr-only">
-              Explore student businesses
-            </h2>
-
-            <div ref={gridRef} onBlurCapture={preserveSelectorFocus} className={styles.businessGrid} role="group" aria-label="Choose a business">
+      <section
+        aria-labelledby="marketplace-heading"
+        className={`${styles.opening} bg-linear-to-b from-white via-yep-cream to-yep-yellow-300`}
+      >
+        {children}
+        <div className={`${styles.showcase} mx-auto w-full max-w-7xl px-4 md:px-12`}>
+          <div ref={mobileRef} className={styles.mobileSelector}>
+            <p className={styles.selectorLabel}>Choose a business</p>
+            {/* Future: consider a row cap and range navigation if the mobile grid grows too tall. */}
+            <div className={styles.businessGrid} data-columns={count >= 6 ? 3 : 2} role="group" aria-label="Choose a business">
               {businesses.map((business, index) => (
-                <button
-                  key={business.id}
-                  type="button"
-                  aria-pressed={index === selectedIndex}
-                  onClick={() => setPosition(index)}
-                  className={`${styles.tile} flex min-w-0 flex-col overflow-hidden rounded-xl border border-yep-navy bg-white text-left text-yep-navy focus-visible:outline-2 focus-visible:outline-offset-4`}
-                >
-                  <span className="relative isolate flex aspect-[3/2] w-full items-start bg-neutral-100 p-2">
-                    {business.productImage && (
-                      <Image
-                        src={business.productImage.url}
-                        alt=""
-                        fill
-                        sizes="(min-width: 560px) 220px, 46vw"
-                        className="-z-10 object-cover"
-                      />
-                    )}
-                    <span className="max-w-full rounded-lg bg-yep-yellow-300 px-2 py-1 text-xs font-semibold wrap-anywhere">
-                      {business.founderName}
-                    </span>
+                <button key={business.id} type="button" aria-pressed={index === selectedIndex}
+                  onClick={() => selectBusiness(index)} className={styles.tile}>
+                  <span className={styles.tileImage}>
+                    {business.productImage ? (
+                      <Image src={business.productImage.url} alt="" fill sizes="(min-width: 560px) 33vw, 50vw" className="object-cover" />
+                    ) : <span className="m-auto text-xs text-neutral-600">Image coming soon</span>}
+                    <span className={styles.founderBadge}>{business.founderName}</span>
                   </span>
-                  <span className="px-2.5 py-2 text-sm font-bold underline wrap-anywhere">
-                    {business.name}
+                  <span className={styles.tileCopy}>
+                    <span className="font-bold">{business.name}</span>
                   </span>
                 </button>
               ))}
             </div>
+          </div>
 
-            <div ref={carouselRef} onBlurCapture={preserveSelectorFocus} className={`${styles.desktopOnly} relative mx-auto mb-4 w-full max-w-7xl shrink-0 px-4 md:px-12 [--card-width:min(calc(66.667vw_-_3rem),calc(32vw_+_7rem),38rem)]`}>
-
-              <button
-                type="button"
-                aria-label="Previous business"
-                onClick={() => move(-1)}
-                className="group absolute left-4 md:left-12 top-1/2 z-10 flex h-16 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yep-navy"
-              >
-                <span className="flex h-16 w-6 items-center justify-center rounded-lg bg-yep-navy transition-colors group-hover:bg-yep-navy-700 motion-reduce:transition-none">
-                  <svg width="12" height="20" viewBox="0 0 12 20" fill="currentColor" aria-hidden="true">
-                    <path d="M9 2 2 10 9 18Z" />
-                  </svg>
-                </span>
-              </button>
-
-              <div className={styles.cards} data-direction={direction}>
-                <DragTrack
-                  key={position}
-                  enabled={count > 1}
-                  onLand={(step) => {
-                    setDirection(undefined);
-                    setPosition((current) => current + step);
-                  }}
-                >
-                  {(previewStep) => [-1, 0, 1].map((offset) => (
-                    <div
-                      key={previewStep + offset}
-                      aria-hidden={offset !== 0}
-                      className={`w-[var(--card-width)] shrink-0 ${offset === 0 ? "" : "pt-[clamp(0.75rem,1.5vw,1rem)]"}`}
-                    >
-                      <BusinessCard
-                        business={businesses[businessIndex(position + previewStep + offset)]}
-                        selected={offset === 0}
-                      />
-                    </div>
-                  ))}
-                </DragTrack>
-              </div>
-
-              <button
-                type="button"
-                aria-label="Next business"
-                onClick={() => move(1)}
-                className="group absolute right-4 md:right-12 top-1/2 z-10 flex h-16 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yep-navy"
-              >
-                <span className="flex h-16 w-6 items-center justify-center rounded-lg bg-yep-navy transition-colors group-hover:bg-yep-navy-700 motion-reduce:transition-none">
-                  <svg width="12" height="20" viewBox="0 0 12 20" fill="currentColor" aria-hidden="true">
-                    <path d="M3 2 10 10 3 18Z" />
-                  </svg>
-                </span>
-              </button>
+          <div ref={desktopRef} className={styles.desktopSelector}>
+            <div className={styles.selectorToolbar}>
+              <p className={styles.selectorLabel}>Choose a business</p>
+              {count > 4 && (
+                <div className={styles.navigation}>
+                  <span className="text-sm" aria-live="polite" aria-atomic="true">Businesses {windowStart + 1}–{Math.min(windowStart + 4, count)} of {count}</span>
+                  <button type="button" className={styles.arrow} aria-label="Show previous business" aria-controls="marketplace-business-strip"
+                    disabled={windowStart === 0} onClick={() => setWindowStart((start) => Math.max(0, start - 1))}>←</button>
+                  <button type="button" className={styles.arrow} aria-label="Show next business" aria-controls="marketplace-business-strip"
+                    disabled={windowStart >= count - 4} onClick={() => setWindowStart((start) => Math.min(count - 4, start + 1))}>→</button>
+                </div>
+              )}
             </div>
+            <div className={styles.selectorViewport}>
+              <div id="marketplace-business-strip" className={styles.selectorTrack} role="group" aria-label="Choose a business"
+                style={{ "--visible-count": Math.min(4, count), "--window-start": windowStart } as CSSProperties}>
+                {businesses.map((business, index) => (
+                  <button key={business.id} type="button" className={styles.businessButton}
+                    inert={index < windowStart || index >= windowStart + 4}
+                    aria-pressed={index === selectedIndex} onClick={() => selectBusiness(index)}>
+                    <span>{business.name}</span>
+                    {index === selectedIndex && <span aria-hidden="true">✓</span>}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
 
+          <div className={styles.hero}>
+            <div className="min-w-0 max-w-2xl">
+              <h2 id="marketplace-selected" aria-live="polite"
+                className="text-balance wrap-anywhere text-[clamp(2rem,4vw,3.5rem)] font-bold leading-[1.05] tracking-tight text-yep-navy">
+                {selectedBusiness.name}
+              </h2>
+              <p className="mt-3 text-pretty wrap-anywhere text-[clamp(1.05rem,1.5vw,1.3rem)] leading-relaxed text-yep-ink/80">
+                {selectedBusiness.shortDescription}
+              </p>
+            </div>
+            <div className={`${styles.heroImage} relative overflow-hidden rounded-2xl bg-white/60 shadow-md ring-1 ring-yep-navy/10`}>
+              {selectedBusiness.heroImage ? (
+                <Image key={selectedBusiness.id} src={selectedBusiness.heroImage.url} alt={selectedBusiness.heroImage.alt}
+                  fill loading="eager" sizes="(min-width: 1280px) 568px, 50vw" className={`object-cover ${styles.backdrop}`} />
+              ) : <span className="absolute inset-0 flex items-center justify-center text-sm text-neutral-500">Image coming soon</span>}
+            </div>
           </div>
         </div>
-        <div
-          className="grid [--header-offset:4rem] md:[--header-offset:6.25rem] h-[clamp(3.25rem,calc(100dvh_-_var(--header-offset)_-_var(--opening-height)),8rem)] place-items-center bg-linear-to-b from-white to-neutral-300 px-4 py-4 text-center"
-          // here is where we actually set the opening height of header
-          style={{ "--opening-height": `${openingHeight}px` } as CSSProperties}
-        >
-          <svg className={styles.gridChevron} aria-hidden="true" width="22" height="14" viewBox="0 0 22 14" fill="none">
-            <path d="m2 2 9 9 9-9" stroke="currentColor" strokeWidth="2.5" />
-          </svg>
-          <p className={`${styles.desktopOnly} text-sm font-semibold text-neutral-600`}>{selectedIndex + 1} / {count}</p>
+        <div className={styles.scrollCue}>
+          <a href="#marketplace-founder" onClick={(event) => {
+            const founder = document.getElementById("marketplace-founder");
+            if (!founder) return;
+            event.preventDefault();
+            founder.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+            founder.focus({ preventScroll: true });
+            window.history.replaceState(null, "", "#marketplace-founder");
+          }}>
+            Explore the story &amp; product
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m2 3 6 6 6-6" /></svg>
+          </a>
         </div>
       </section>
 
-      <section aria-labelledby="marketplace-founder" className="bg-white">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:gap-16 md:px-12 md:py-20">
-          <div>
-            <h2
-              id="marketplace-founder"
-              className="text-[clamp(1.875rem,3.5vw,2.75rem)] font-bold leading-tight tracking-tight"
-            >
-              {selectedBusiness.founderName} Story
-            </h2>
-            <p className="mt-6 max-w-prose text-[clamp(1rem,1.5vw,1.25rem)] leading-relaxed text-yep-ink">
-              {selectedBusiness.founderStory}
-            </p>
-          </div>
-          <div className="relative overflow-hidden mx-auto flex aspect-square w-full max-w-xs items-center justify-center rounded-full bg-neutral-100 text-sm text-neutral-500 md:max-w-sm">
-             {selectedBusiness.founderImage ? (
+      {/* Re-keyed on selection so the whole details block animates in and visibly changes together */}
+      <div key={selectedIndex} className={styles.detail}>
+        <section
+          id="marketplace-founder"
+          tabIndex={-1}
+          aria-labelledby="marketplace-founder-heading"
+          className="scroll-mt-20 bg-white md:scroll-mt-28"
+        >
+          <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 md:grid-cols-2 md:gap-16 md:px-12 md:py-16">
+            <div>
+              <RevealText>
+                <p className="text-xs font-medium uppercase tracking-widest text-yep-navy">
+                  Founder story
+                </p>
+              </RevealText>
+              <RevealText delay={80}>
+                <h2
+                  id="marketplace-founder-heading"
+                  className="mt-2 text-balance text-[clamp(1.75rem,3.2vw,2.5rem)] font-bold leading-tight tracking-tight"
+                >
+                  {selectedBusiness.founderName}
+                </h2>
+              </RevealText>
+              <RevealText delay={160}>
+                <p className="mt-5 max-w-prose text-pretty text-[clamp(1rem,1.4vw,1.15rem)] leading-relaxed text-yep-ink">
+                  {selectedBusiness.founderStory}
+                </p>
+              </RevealText>
+            </div>
+            <div className="relative overflow-hidden mx-auto flex aspect-square w-full max-w-xs items-center justify-center rounded-full bg-neutral-100 text-sm text-neutral-500 shadow-md ring-1 ring-neutral-200 md:max-w-[22rem]">
+              {selectedBusiness.founderImage ? (
                 <Image
                   src={selectedBusiness.founderImage.url}
                   alt={selectedBusiness.founderImage.alt}
                   fill
-                  sizes="(min-width: 768px) 384px, 90vw"
-                  className="object-cover"
+                  sizes="(min-width: 768px) 352px, 90vw"
+                  className={`object-cover transition-transform duration-500 hover:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100 ${styles.backdrop}`}
                 />
               ) : (
                 <span className="absolute inset-0 flex items-center justify-center text-sm text-neutral-500">
                   Founder image coming soon
                 </span>
               )}
-          </div>
-        </div>
-      </section>
-
-      <section
-        aria-labelledby="marketplace-product"
-        className="bg-linear-to-br from-white to-yep-yellow md:bg-linear-to-r"
-      >
-        <div className="mx-auto grid max-w-7xl items-center gap-y-10 px-4 py-14 md:px-12 sm:py-[clamp(2rem,5.5vw,5rem)] sm:grid-cols-2 sm:gap-x-[clamp(1.5rem,4.5vw,4rem)]">
-          <div className="min-w-0 sm:col-start-2 sm:row-start-1">
-            <h2
-              id="marketplace-product"
-              className="min-w-0 wrap-anywhere text-[clamp(1.875rem,3.5vw,2.75rem)] font-bold leading-tight tracking-tight"
-            >
-              {selectedBusiness.productName}
-            </h2>
-            <div className="mt-6 max-w-prose">
-              <p className="text-[clamp(1rem,1.5vw,1.25rem)] whitespace-pre-line wrap-anywhere leading-relaxed">
-                {selectedBusiness.productDescription}
-              </p>
-              {/* Purchase CTA lives with the description so it stays beside the product copy */}
-              <div className="mt-6">
-                {selectedBusiness.purchaseUrl ? (
-                  <a
-                    href={selectedBusiness.purchaseUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={accentButton}
-                  >
-                    Purchase Now
-                  </a>
-                ) : (
-                  <p className="text-sm text-neutral-600">Purchase link coming soon.</p>
-                )}
-              </div>
             </div>
           </div>
-          <div className="relative overflow-hidden mx-auto flex aspect-square w-full max-w-xs sm:mx-0 sm:row-start-1 sm:col-start-1 sm:max-w-[32rem] items-center justify-center rounded-2xl bg-neutral-200 text-sm text-neutral-500">
-            {selectedBusiness.productImage? (
+        </section>
+
+        <section
+          id="marketplace-product"
+          aria-labelledby="marketplace-product-heading"
+          className="scroll-mt-24 bg-linear-to-br from-white to-yep-yellow md:bg-linear-to-r"
+        >
+          <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 md:px-12 md:grid-cols-2 md:gap-16 md:py-16">
+            <div className="md:order-2">
+              <RevealText>
+                <p className="text-xs font-medium uppercase tracking-widest text-yep-navy">
+                  Product
+                </p>
+              </RevealText>
+              <RevealText delay={80}>
+                <h2
+                  id="marketplace-product-heading"
+                  className="mt-2 min-w-0 text-balance wrap-anywhere text-[clamp(1.75rem,3.2vw,2.5rem)] font-bold leading-tight tracking-tight"
+                >
+                  {selectedBusiness.productName}
+                </h2>
+              </RevealText>
+              <RevealText delay={160}>
+                <p className="mt-5 min-w-0 max-w-prose text-pretty text-[clamp(1rem,1.4vw,1.15rem)] whitespace-pre-line wrap-anywhere leading-relaxed">
+                  {selectedBusiness.productDescription}
+                </p>
+              </RevealText>
+              {/* Purchase CTA lives with the description so it stays beside the product copy */}
+              <RevealText delay={240}>
+                <div className="mt-8">
+                  {selectedBusiness.purchaseUrl ? (
+                    <a
+                      href={selectedBusiness.purchaseUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={accentButton}
+                    >
+                      Purchase Now
+                    </a>
+                  ) : (
+                    <p className="text-sm text-neutral-600">Purchase link coming soon.</p>
+                  )}
+                </div>
+              </RevealText>
+            </div>
+            <div className="relative overflow-hidden mx-auto flex aspect-[4/3] w-full max-w-xs items-center justify-center rounded-2xl bg-neutral-200 text-sm text-neutral-500 shadow-md md:order-1 md:mx-0 md:max-w-[32rem]">
+              {selectedBusiness.productImage ? (
                 <Image
                   src={selectedBusiness.productImage.url}
                   alt={selectedBusiness.productImage.alt}
                   fill
-                  sizes="(min-width: 1174px) 512px, (min-width: 768px) calc(47.75vw - 3rem), (min-width: 640px) calc(47.75vw - 1rem), (min-width: 352px) 320px, calc(100vw - 2rem)"
-                  className="object-cover"
+                  sizes="(min-width: 1174px) 512px, (min-width: 768px) calc(47.75vw - 3rem), (min-width: 352px) 320px, calc(100vw - 2rem)"
+                  className={`object-cover transition-transform duration-500 hover:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100 ${styles.backdrop}`}
                 />
               ) : (
                 <span className="absolute inset-0 flex items-center justify-center text-sm text-neutral-500">
                   Product image coming soon
                 </span>
               )}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

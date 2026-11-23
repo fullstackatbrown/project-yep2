@@ -14,6 +14,8 @@ type CosmicBusiness = {
   // use actual key names on cosmic
   metadata: {
     business_description: string;
+    hero_image?: CosmicImage | null;
+    hero_image_alt?: string;
     founder_name: string;
     founder_story: string;
     founder_image?: CosmicImage | null;
@@ -50,6 +52,16 @@ export async function getMarketplaceBusinesses(): Promise<MarketplaceBusiness[]>
   return objects.map((object): MarketplaceBusiness => {
     const metadata = object.metadata;
 
+    const productImage = mapImage(
+      metadata.product_image,
+      metadata.product_image_alt || metadata.product_name,
+    );
+    // Hero falls back to the product image, so the panel always has artwork.
+    const heroImage = mapImage(
+      metadata.hero_image,
+      metadata.hero_image_alt || productImage?.alt || metadata.product_name,
+    );
+
     return {
       id: object.id,
       slug: object.slug,
@@ -63,10 +75,8 @@ export async function getMarketplaceBusinesses(): Promise<MarketplaceBusiness[]>
       ),
       productName: metadata.product_name,
       productDescription: metadata.product_description,
-      productImage: mapImage(
-        metadata.product_image,
-        metadata.product_image_alt || metadata.product_name,
-      ),
+      productImage,
+      heroImage: heroImage ?? productImage,
       purchaseUrl: metadata.purchase_url?.trim() || null,
     };
   });
