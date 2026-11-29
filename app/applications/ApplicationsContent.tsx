@@ -12,6 +12,7 @@ const audiences: { id: Audience; label: string }[] = [
 ];
 
 const curriculumLineCounts = [6, 4, 4, 5, 5, 3, 4, 3];
+const faqQuestion = "Lorem ipsum dolor sit amet consectetur adipiscing elit atque. Voluptas corrupti fuga eiusmod?";
 const faqAnswer = "Lorem ipsum dolor sit amet consectetur adipiscing elit atque. Voluptas corrupti fuga eiusmod nostrud eiusmod id cillum qui deserunt fugiat occaecat assumenda.";
 
 function applicationInquiry(subject: string) {
@@ -26,10 +27,7 @@ function FrequentlyAskedQuestions({ audience }: { audience: Audience }) {
       <dl className={styles.faqList}>
         {[0, 1, 2, 3].map((index) => (
           <div key={index} className={styles.faqRow}>
-            <dt>{index === 0
-              ? "Lorem ipsum dolor sit amet consectetur adipiscing elit atque. Voluptas corrupti fuga eiusmod?"
-              : <span className="sr-only">Question placeholder</span>}
-            </dt>
+            <dt>{faqQuestion}</dt>
             <dd><p>{faqAnswer}</p>{index === 2 && <p>{faqAnswer}</p>}</dd>
           </div>
         ))}
@@ -38,11 +36,38 @@ function FrequentlyAskedQuestions({ audience }: { audience: Audience }) {
   );
 }
 
+function CurriculumWeek({ week, lineCount }: { week: number; lineCount: number }) {
+  const [open, setOpen] = useState(false);
+  const detailsId = `week-${week}-details`;
+
+  return (
+    <li className={styles.week}>
+      <div className={styles.weekCard} data-open={open}>
+        <h3>
+          <button type="button" className={styles.weekToggle} aria-expanded={open} aria-controls={detailsId} onClick={() => setOpen(!open)}>
+            Week {week}
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="none">
+              <path d="M3.5 6l4.5 4.5L12.5 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        </h3>
+        <div id={detailsId} className={styles.weekDetails}>
+          <div className={styles.weekDetailsInner}>
+            <div className={styles.weekBody}>
+              {Array.from({ length: lineCount }, (_, line) => <p key={line}>description description</p>)}
+            </div>
+          </div>
+        </div>
+      </div>
+    </li>
+  );
+}
+
 function CollegeContent() {
   return (
     <>
       <div className={styles.heroStatement}>
-        <p>Are you a student interested in<br className={styles.desktopBreak} /> and helping teach and empower<br className={styles.desktopBreak} /> young entrepreneurs?</p>
+        <p>Are you a student interested in and helping teach and empower young entrepreneurs?</p>
       </div>
       <section aria-labelledby="team-heading">
         <div className={styles.teamHeader}>
@@ -69,7 +94,7 @@ function HighSchoolContent() {
   return (
     <>
       <div className={`${styles.heroStatement} ${styles.highSchoolStatement}`}>
-        <p>Are you a high school student<br className={styles.desktopBreak} /> interested in starting your<br className={styles.desktopBreak} /> own business?</p>
+        <p>Are you a high school student interested in starting your own business?</p>
       </div>
       <section aria-labelledby="incubator-heading" className={styles.incubatorSection}>
         <h2 id="incubator-heading">YEP Fall Incubator</h2>
@@ -97,12 +122,7 @@ function HighSchoolContent() {
         <h2 id="curriculum-heading">Our Curriculum</h2>
         <ol className={styles.timeline}>
           {curriculumLineCounts.map((lineCount, index) => (
-            <li key={index} className={styles.week}>
-              <h3>Week {index + 1}</h3>
-              <div className={styles.weekCard}>
-                {Array.from({ length: lineCount }, (_, line) => <p key={line}>description description</p>)}
-              </div>
-            </li>
+            <CurriculumWeek key={index} week={index + 1} lineCount={lineCount} />
           ))}
         </ol>
       </section>
@@ -111,7 +131,7 @@ function HighSchoolContent() {
 }
 
 export default function ApplicationsContent() {
-  const [audience, setAudience] = useState<Audience>("college");
+  const [audience, setAudience] = useState<Audience>("high-school");
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   function handleTabKey(event: KeyboardEvent<HTMLButtonElement>, index: number) {
