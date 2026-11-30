@@ -2,7 +2,8 @@
 
 import { useRef, useState, type KeyboardEvent } from "react";
 import { accentButton } from "../layout/shared/buttons";
-import { CONTACT } from "../layout/shared/nav-links";
+import { collegeCopy, highSchoolCopy, type Faq } from "./applications-copy";
+import type { ApplicationsContent as Content, CurriculumWeek } from "./applications-types";
 import styles from "./page.module.css";
 
 type Audience = "high-school" | "college";
@@ -11,24 +12,21 @@ const audiences: { id: Audience; label: string }[] = [
   { id: "college", label: "College student" },
 ];
 
-const curriculumLineCounts = [6, 4, 4, 5, 5, 3, 4, 3];
-const faqQuestion = "Lorem ipsum dolor sit amet consectetur adipiscing elit atque. Voluptas corrupti fuga eiusmod?";
-const faqAnswer = "Lorem ipsum dolor sit amet consectetur adipiscing elit atque. Voluptas corrupti fuga eiusmod nostrud eiusmod id cillum qui deserunt fugiat occaecat assumenda.";
-
-function applicationInquiry(subject: string) {
-  return `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}`;
+/** Application forms open in a new tab so the page stays open behind them. */
+function linkProps(href: string) {
+  return /^https?:\/\//.test(href) ? { href, target: "_blank", rel: "noopener noreferrer" } : { href };
 }
 
-function FrequentlyAskedQuestions({ audience }: { audience: Audience }) {
+function FrequentlyAskedQuestions({ audience, faqs }: { audience: Audience; faqs: Faq[] }) {
   return (
     <section aria-labelledby={`faq-heading-${audience}`} className={styles.faqSection}>
       <div className={styles.faqTitle}><h2 id={`faq-heading-${audience}`}>Frequently Asked Questions</h2></div>
       <div className={styles.faqLabels} aria-hidden="true"><span>Q</span><span>A</span></div>
       <dl className={styles.faqList}>
-        {[0, 1, 2, 3].map((index) => (
-          <div key={index} className={styles.faqRow}>
-            <dt>{faqQuestion}</dt>
-            <dd><p>{faqAnswer}</p>{index === 2 && <p>{faqAnswer}</p>}</dd>
+        {faqs.map((faq) => (
+          <div key={faq.question} className={styles.faqRow}>
+            <dt>{faq.question}</dt>
+            <dd><p>{faq.answer}</p></dd>
           </div>
         ))}
       </dl>
@@ -36,7 +34,7 @@ function FrequentlyAskedQuestions({ audience }: { audience: Audience }) {
   );
 }
 
-function CurriculumWeek({ week, lineCount }: { week: number; lineCount: number }) {
+function CurriculumItem({ week, content }: { week: number; content: CurriculumWeek }) {
   const [open, setOpen] = useState(false);
   const detailsId = `week-${week}-details`;
 
@@ -54,7 +52,8 @@ function CurriculumWeek({ week, lineCount }: { week: number; lineCount: number }
         <div id={detailsId} className={styles.weekDetails}>
           <div className={styles.weekDetailsInner}>
             <div className={styles.weekBody}>
-              {Array.from({ length: lineCount }, (_, line) => <p key={line}>description description</p>)}
+              {content.title && <p className={styles.weekTitle}>{content.title}</p>}
+              {content.description && <p>{content.description}</p>}
             </div>
           </div>
         </div>
@@ -63,22 +62,26 @@ function CurriculumWeek({ week, lineCount }: { week: number; lineCount: number }
   );
 }
 
-function CollegeContent() {
+function CollegeSection({ content }: { content: Content }) {
   return (
     <>
       <div className={styles.heroStatement}>
-        <p>Are you a student interested in and helping teach and empower young entrepreneurs?</p>
+        <p>{collegeCopy.header}</p>
       </div>
       <section aria-labelledby="team-heading">
         <div className={styles.teamHeader}>
           <div>
-            <h2 id="team-heading">The YEP Team</h2>
-            <p className={styles.teamLead}>No entrepreneurship required!<br />We are hiring for all positions!</p>
+            <h2 id="team-heading">{collegeCopy.sectionTitle}</h2>
+            <p className={styles.teamLead}>
+              {collegeCopy.description.map((line, i) => <span key={i}>{i > 0 && <br />}{line}</span>)}
+            </p>
           </div>
-          <div className={styles.teamApply}>
-            <a className={`${accentButton} ${styles.applyButton}`} href={applicationInquiry("College student team application")}>Apply</a>
-            <p>Applications are rolling!&nbsp; APPLY BY: September 12th, 2026</p>
-          </div>
+          {(content.collegeLink || content.collegeDeadline) && (
+            <div className={styles.teamApply}>
+              {content.collegeLink && <a className={`${accentButton} ${styles.applyButton}`} {...linkProps(content.collegeLink)}>Apply</a>}
+              {content.collegeDeadline && <p>{content.collegeDeadline}</p>}
+            </div>
+          )}
         </div>
         <div className={styles.gallery} aria-hidden="true">
           <div className={styles.galleryTrack}>
@@ -90,39 +93,42 @@ function CollegeContent() {
   );
 }
 
-function HighSchoolContent() {
+function HighSchoolSection({ content }: { content: Content }) {
+  const programs = [
+    { prompt: highSchoolCopy.yep1Prompt, label: "Apply for YEP! 1.0", href: content.yep1Link },
+    { prompt: highSchoolCopy.yep2Prompt, label: "Apply for YEP! 2.0", href: content.yep2Link },
+  ].filter((program) => program.href);
+
   return (
     <>
       <div className={`${styles.heroStatement} ${styles.highSchoolStatement}`}>
-        <p>Are you a high school student interested in starting your own business?</p>
+        <p>{highSchoolCopy.header}</p>
       </div>
       <section aria-labelledby="incubator-heading" className={styles.incubatorSection}>
-        <h2 id="incubator-heading">YEP Fall Incubator</h2>
+        <h2 id="incubator-heading">{highSchoolCopy.sectionTitle}</h2>
         <div className={styles.incubator}>
           <div className={`${styles.photoPlaceholder} ${styles.incubatorPhoto}`} aria-hidden="true" />
           <div className={styles.incubatorCopy}>
-            <p>NO entrepreneurship experience required!</p>
-            <p>Our semester incubator is an 8-10 week program that teaches entrepreneurship concepts and skills, helping students start their own ventures. We bring in guest speakers and provide venture support!</p>
-            <p>Our program culminates in a Sales Night where our students pitch their ventures they worked on in the program!</p>
-            <div className={styles.programApplications}>
-              <div>
-                <p>No prior entrepreneurship experience?</p>
-                <a className={`${accentButton} ${styles.applyButton}`} href={applicationInquiry("YEP 1.0 application")}>Apply for YEP 1.0</a>
+            {highSchoolCopy.description.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
+            {programs.length > 0 && (
+              <div className={styles.programApplications}>
+                {programs.map((program) => (
+                  <div key={program.label}>
+                    <p>{program.prompt}</p>
+                    <a className={`${accentButton} ${styles.applyButton}`} {...linkProps(program.href!)}>{program.label}</a>
+                  </div>
+                ))}
               </div>
-              <div>
-                <p>Already started a business and want to scale it?</p>
-                <a className={`${accentButton} ${styles.applyButton}`} href={applicationInquiry("YEP 2.0 application")}>Apply for YEP 2.0</a>
-              </div>
-            </div>
-            <p className={styles.studentDeadline}>APPLY BY:&nbsp; September 16th, 2026</p>
+            )}
+            {content.highSchoolDeadline && <p className={styles.studentDeadline}>{content.highSchoolDeadline}</p>}
           </div>
         </div>
       </section>
       <section aria-labelledby="curriculum-heading" className={styles.curriculumSection}>
         <h2 id="curriculum-heading">Our Curriculum</h2>
         <ol className={styles.timeline}>
-          {curriculumLineCounts.map((lineCount, index) => (
-            <CurriculumWeek key={index} week={index + 1} lineCount={lineCount} />
+          {content.curriculum.map((week, index) => (
+            <CurriculumItem key={index} week={index + 1} content={week} />
           ))}
         </ol>
       </section>
@@ -130,7 +136,7 @@ function HighSchoolContent() {
   );
 }
 
-export default function ApplicationsContent() {
+export default function ApplicationsContent({ content }: { content: Content }) {
   const [audience, setAudience] = useState<Audience>("high-school");
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -177,8 +183,8 @@ export default function ApplicationsContent() {
           tabIndex={0}
           className={`${styles.panel} ${styles.container}`}
         >
-          {option.id === "college" ? <CollegeContent /> : <HighSchoolContent />}
-          <FrequentlyAskedQuestions audience={option.id} />
+          {option.id === "college" ? <CollegeSection content={content} /> : <HighSchoolSection content={content} />}
+          <FrequentlyAskedQuestions audience={option.id} faqs={option.id === "college" ? collegeCopy.faqs : highSchoolCopy.faqs} />
         </div>
       ))}
     </div>

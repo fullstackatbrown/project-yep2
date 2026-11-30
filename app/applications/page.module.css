@@ -31,9 +31,9 @@
 .incubatorPhoto { min-height: 320px; }
 .incubatorCopy { font-size: 15px; line-height: 1.6; }
 .incubatorCopy > p + p { margin-top: 14px; }
-.programApplications { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 24px; }
+.programApplications { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: 24px; }
 .programApplications > div { position: relative; display: flex; flex-direction: column; align-items: center; padding-inline: 12px; text-align: center; }
-.programApplications > div:first-child::after { content: ""; position: absolute; top: 0; right: 0; bottom: 54px; width: 1px; background: #333; }
+.programApplications > div:first-child:not(:last-child)::after { content: ""; position: absolute; top: 0; right: 0; bottom: 54px; width: 1px; background: #333; }
 .programApplications > div > p { margin-bottom: 14px; }
 /* Equal-height grid cells keep both links aligned when either prompt wraps. */
 .programApplications .applyButton { margin-top: auto; padding-inline: 16px; white-space: normal; }
@@ -57,6 +57,7 @@
 .weekCard[data-open="true"] .weekDetails { grid-template-rows: 1fr; visibility: visible; }
 .weekDetailsInner { min-height: 0; overflow: hidden; }
 .weekBody { padding: 0 20px 16px; font-size: 15px; line-height: 1.6; }
+.weekTitle { color: var(--navy); font-weight: 600; }
 .weekCard::before { content: ""; position: absolute; top: calc(var(--dot) - 1px); right: -57px; width: 56px; height: 2px; background: var(--navy); }
 .weekCard::after { content: ""; position: absolute; top: calc(var(--dot) - 6px); right: -63px; width: 12px; height: 12px; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 4px #fff; }
 .week:nth-child(even) .weekCard::before { right: auto; left: -57px; }
@@ -73,7 +74,6 @@
 .faqRow dt { min-height: 96px; padding: 20px 24px; border-radius: 16px; background: linear-gradient(100deg, #fbe766, #fefcf0); font-size: 16px; line-height: 1.625; }
 .faqRow dd { padding: 20px 8px 0; font-size: 16px; line-height: 1.625; }
 .faqRow dd p + p { margin-top: 20px; }
-.faqRow:nth-child(3) dt { min-height: 150px; }
 
 @media (min-width: 768px) and (max-width: 1023px) {
   .heroStatement p { font-size: 27px; }
@@ -110,7 +110,7 @@
   .programApplications { margin-top: 24px; }
   .programApplications > div { padding-inline: 8px; }
   .programApplications > div > p { margin-bottom: 16px; }
-  .programApplications > div:first-child::after { bottom: 54px; }
+  .programApplications > div:first-child:not(:last-child)::after { bottom: 54px; }
   .programApplications .applyButton { padding-inline: 8px; }
   .incubatorCopy .studentDeadline { margin-top: 20px; text-align: center; font-size: 12px; }
   .curriculumSection { padding-top: 48px; }
@@ -137,6 +137,6 @@
   .faqLabels { display: none; }
   .faqList { margin-top: 24px; gap: 24px; }
   .faqRow { grid-template-columns: 1fr; gap: 8px; }
-  .faqRow dt, .faqRow:nth-child(3) dt { min-height: 0; }
+  .faqRow dt { min-height: 0; }
   .faqRow dd { padding-top: 4px; }
 }
