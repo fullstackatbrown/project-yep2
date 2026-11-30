@@ -1,0 +1,20 @@
+{
+  "title": "Applications Page",
+  "metadata": {
+    "yep1_link": "https://forms.gle/cjfcGTwVP5cofdsg8",
+    "yep2_link": "https://forms.gle/WvTgo1kCg5vU4k256",
+    "high_school_deadline": "For Spring 2027 Applications, APPLY BY: January 22 at 11:59 PM",
+    "college_link": "mailto:pvd.outreach@yepprogram.org?subject=College%20student%20team%20application",
+    "college_deadline": "Applications are reviewed on a rolling basis! APPLY BY: January 25 at 11:59 PM",
+    "curriculum": [
+      { "title": "Ideation", "description": "Turn your passions and ideas into a business!" },
+      { "title": "Market Research", "description": "Discover your customers and what they really want!" },
+      { "title": "Prototyping", "description": "Bring your ideas to life with your first prototype!" },
+      { "title": "Marketing", "description": "Get creative and make your brand stand out!" },
+      { "title": "Competition & Financing", "description": "Outsmart competitors and learn how to fund your business!" },
+      { "title": "Business Plan", "description": "Put it all together and map out your path to success!" },
+      { "title": "Scaling & Pitching", "description": "Dream bigger and learn to pitch like a pro!" },
+      { "title": "Sales Night", "description": "Showcase your business to guests, make your first sales, and celebrate!" }
+    ]
+  }
+}
