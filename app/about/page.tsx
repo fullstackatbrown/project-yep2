@@ -142,15 +142,35 @@ export default async function Page() {
             className="pointer-events-none absolute bottom-0 left-1.75 top-0 w-0.75 bg-yep-yellow md:bottom-auto md:left-0 md:right-0 md:top-1.75 md:h-0.75 md:w-auto"
           />
 
-          {about.history.map((item) => (
-            <li key={item.id} className="relative pl-9 md:pl-0 md:pt-9">
-              <span aria-hidden="true" className="absolute left-0 top-0 size-4 rounded-full bg-yep-navy" />
+          {about.history.map((item) => {
+            const [firstWord, ...descriptionParts] = item.text.trim().split(/\s+/);
+            const hasColon = firstWord.endsWith(":");
+            const date = firstWord.replace(/:$/, "");
+            const description = descriptionParts.join(" ").replace(/^:\s*/, "");
 
-              <div className="flex min-h-24 flex-col justify-center rounded-3xl bg-[linear-gradient(to_bottom,#fffce5,#fbea64)] px-5 py-6">
-                <p className="text-sm leading-snug md:text-base">{item.text}</p>
-              </div>
-            </li>
-          ))}
+            return (
+              <li key={item.id} className="group relative pl-9 md:pl-0 md:pt-9">
+                <span aria-hidden="true" className="absolute left-0 top-0 size-4 rounded-full bg-yep-navy" />
+
+                <div className="flex min-h-24 flex-col justify-center rounded-3xl bg-[linear-gradient(to_bottom,#fffce5,#fbea64)] px-5 py-6 transition-transform duration-200 group-hover:-translate-y-1 group-hover:shadow-md group-focus-within:-translate-y-1 group-focus-within:shadow-md">
+                  <p
+                    aria-label={item.text}
+                    tabIndex={0}
+                    className="text-center text-sm leading-snug outline-none md:text-base"
+                  >
+                    <span className="font-semibold">{date}</span>
+                    {description && (
+                      <span
+                        className={`${hasColon ? "" : "ml-1"} hidden opacity-0 transition-opacity duration-200 group-hover:inline group-hover:opacity-100 group-focus-within:inline group-focus-within:opacity-100`}
+                      >
+                        {hasColon ? `: ${description}` : description}
+                      </span>
+                    )}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
         </ol>
       </section>
 
