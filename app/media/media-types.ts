@@ -32,15 +32,13 @@ export type Photo = {
   student: StudentContact | null;
 };
 
-// Page-level content outside the albums: the hero photo, featured video and Instagram link.
+// Page-level content outside the albums: the hero video and Instagram link.
 export type MediaPageContent = {
-  // null shows the "Image" placeholder box
-  heroImage: MediaImage | null;
   video: {
     // A YouTube/Vimeo embed link, e.g. "https://www.youtube.com/embed/<id>"; null shows "Video coming soon"
     embedUrl: string | null;
-    title: string;
-    description: string;
+    // The normal YouTube link ("watch?v=<id>") for the "Watch the Recap" button; null hides the button
+    watchUrl: string | null;
   };
   instagramUrl: string;
 };

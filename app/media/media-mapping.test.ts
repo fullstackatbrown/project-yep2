@@ -123,22 +123,22 @@ describe("mapMediaPage", () => {
   it("keeps defaults for blank fields and uses the filled-in ones", () => {
     const page = mapMediaPage({
       metadata: {
-        hero_image: { imgix_url: "https://imgix.cosmicjs.com/hero.jpg" },
-        hero_image_alt: "Students at the marketplace",
         video_embed_url: "https://www.youtube.com/embed/abc",
-        video_title: "",
-        instagram_url: "https://instagram.com/yep",
+        instagram_url: "",
       },
     });
 
     expect(page).toEqual({
-      heroImage: { url: "https://imgix.cosmicjs.com/hero.jpg", alt: "Students at the marketplace" },
       video: {
         embedUrl: "https://www.youtube.com/embed/abc",
-        title: defaultMediaPage.video.title,
-        description: defaultMediaPage.video.description,
+        watchUrl: "https://www.youtube.com/watch?v=abc",
       },
-      instagramUrl: "https://instagram.com/yep",
+      instagramUrl: defaultMediaPage.instagramUrl,
     });
+  });
+
+  it("has no watch link for a non-YouTube embed", () => {
+    const page = mapMediaPage({ metadata: { video_embed_url: "https://player.vimeo.com/video/123" } });
+    expect(page.video).toEqual({ embedUrl: "https://player.vimeo.com/video/123", watchUrl: null });
   });
 });

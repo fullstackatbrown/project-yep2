@@ -38,15 +38,11 @@ Each `photos` item:
 | `student_linkedin` | Text Input | Full URL |
 | `marketplace_slug` | Text Input | Slug of the business's `marketplace-businesses` object, used by the "View in Marketplace" link |
 
-**`media-page`** (singleton): hero, featured video and Instagram link.
+**`media-page`** (singleton): hero video and Instagram link.
 
 | Key | Type | Notes |
 | --- | --- | --- |
-| `hero_image` | Image | Large photo at the top of the page |
-| `hero_image_alt` | Text Input | |
-| `video_embed_url` | Text Input | The embed link (`https://www.youtube.com/embed/<id>`, from YouTube's Share → Embed), not the normal `watch?v=` link |
-| `video_title` | Text Input | |
-| `video_description` | Text Area | |
+| `video_embed_url` | Text Input | The video shown in the hero. Use the embed link (`https://www.youtube.com/embed/<id>`, from YouTube's Share → Embed), not the normal `watch?v=` link. The "Watch the Recap" button links to the same video on YouTube, and only appears for YouTube links. |
 | `instagram_url` | Text Input | |
 
 Use Text Input rather than Rich Text for text fields. Rich Text saves HTML, and the tags would show up on the page.
