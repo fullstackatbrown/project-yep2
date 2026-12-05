@@ -38,7 +38,7 @@ export async function getAlbums(): Promise<Album[]> {
   return placeholderAlbums;
 }
 
-/** Hero photo, featured video and Instagram link; any blank field keeps its default. */
+/** Hero video and Instagram link; any blank field keeps its default. */
 export async function getMediaPage(): Promise<MediaPageContent> {
   try {
     // findOne's type parameters are <query type, result type>, so the result type goes second
