@@ -47,23 +47,22 @@
 /* Each week draws the timeline from its dot down to the next week's dot, so it stretches as weeks open. */
 .week:not(:last-child)::before { content: ""; position: absolute; top: calc(var(--dot) + 1px); bottom: calc(-1 * (var(--gap) + var(--dot) + 1px)); right: -57px; width: 2px; background: var(--navy); }
 .week:nth-child(even):not(:last-child)::before { right: auto; left: -57px; }
-.weekCard { position: relative; border: 1px solid #555; border-radius: 16px; background: #fff; transition: border-color .2s; }
-.weekCard:hover, .weekCard[data-open="true"] { border-color: var(--navy); }
-.weekToggle { display: flex; width: 100%; padding-inline: 20px; height: calc(var(--dot) * 2); justify-content: space-between; align-items: center; gap: 12px; border-radius: 15px; color: var(--navy); font-size: 16px; font-weight: 600; text-align: left; cursor: pointer; }
-.page .weekToggle:focus-visible { outline-offset: -3px; }
+.weekCard { position: relative; border: 1px solid var(--navy); border-radius: 16px; color: #fff; background: var(--navy); }
+.weekToggle { display: flex; width: 100%; padding-inline: 20px; height: calc(var(--dot) * 2); justify-content: space-between; align-items: center; gap: 12px; border-radius: 15px; color: #fff; font-size: 16px; font-weight: 600; text-align: left; cursor: pointer; }
+.page .weekToggle:focus-visible { outline-color: #fff; outline-offset: -3px; }
 .weekToggle svg { width: 18px; height: 18px; flex-shrink: 0; transition: transform .25s; }
 .weekToggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 .weekDetails { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .25s, visibility .25s; }
 .weekCard[data-open="true"] .weekDetails { grid-template-rows: 1fr; visibility: visible; }
 .weekDetailsInner { min-height: 0; overflow: hidden; }
 .weekBody { padding: 0 20px 16px; font-size: 15px; line-height: 1.6; }
-.weekTitle { color: var(--navy); font-weight: 600; }
+.weekTitle { font-weight: 600; }
 .weekCard::before { content: ""; position: absolute; top: calc(var(--dot) - 1px); right: -57px; width: 56px; height: 2px; background: var(--navy); }
 .weekCard::after { content: ""; position: absolute; top: calc(var(--dot) - 6px); right: -63px; width: 12px; height: 12px; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 4px #fff; }
 .week:nth-child(even) .weekCard::before { right: auto; left: -57px; }
 .week:nth-child(even) .weekCard::after { right: auto; left: -63px; }
 @media (prefers-reduced-motion: reduce) {
-  .weekCard, .weekToggle svg, .weekDetails { transition: none; }
+  .weekToggle svg, .weekDetails { transition: none; }
 }
 .faqSection { max-width: 1100px; margin-inline: auto; padding-top: 64px; }
 .faqTitle { position: relative; isolation: isolate; padding-block: 40px; text-align: center; }

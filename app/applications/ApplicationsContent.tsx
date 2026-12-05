@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { accentButton } from "../layout/shared/buttons";
 import { collegeCopy, highSchoolCopy, type Faq } from "./applications-copy";
 import type { ApplicationsContent as Content, CurriculumWeek } from "./applications-types";
@@ -36,13 +36,30 @@ function FrequentlyAskedQuestions({ audience, faqs }: { audience: Audience; faqs
 
 function CurriculumItem({ week, content }: { week: number; content: CurriculumWeek }) {
   const [open, setOpen] = useState(false);
+  const pointerType = useRef("");
   const detailsId = `week-${week}-details`;
+
+  // A mouse opens the week while hovering. Touch and keyboard can't hover, so a tap or
+  // Enter/Space still toggles it (a keyboard click has detail 0).
+  const hover = (isOpen: boolean) => (event: PointerEvent) => {
+    if (event.pointerType === "mouse") setOpen(isOpen);
+  };
+  const toggle = (event: MouseEvent) => {
+    if (event.detail === 0 || pointerType.current !== "mouse") setOpen(!open);
+  };
 
   return (
     <li className={styles.week}>
-      <div className={styles.weekCard} data-open={open}>
+      <div className={styles.weekCard} data-open={open} onPointerEnter={hover(true)} onPointerLeave={hover(false)}>
         <h3>
-          <button type="button" className={styles.weekToggle} aria-expanded={open} aria-controls={detailsId} onClick={() => setOpen(!open)}>
+          <button
+            type="button"
+            className={styles.weekToggle}
+            aria-expanded={open}
+            aria-controls={detailsId}
+            onPointerDown={(event) => (pointerType.current = event.pointerType)}
+            onClick={toggle}
+          >
             Week {week}
             <svg aria-hidden="true" viewBox="0 0 16 16" fill="none">
               <path d="M3.5 6l4.5 4.5L12.5 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
