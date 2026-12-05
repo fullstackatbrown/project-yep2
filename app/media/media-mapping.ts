@@ -42,24 +42,14 @@ export type CosmicAlbum = {
 
 export type CosmicMediaPage = {
   metadata?: {
-    hero_image?: CosmicImage | null;
-    hero_image_alt?: string | null;
     video_embed_url?: string | null;
-    video_title?: string | null;
-    video_description?: string | null;
     instagram_url?: string | null;
   } | null;
 };
 
 // What the page shows for any media-page field that isn't filled in on Cosmic.
 export const defaultMediaPage: MediaPageContent = {
-  heroImage: null,
-  video: {
-    embedUrl: null,
-    title: "<Insert Title of Video Here>",
-    description:
-      "Photos and videos from our programs, workshops, marketplaces, and the businesses our students build.",
-  },
+  video: { embedUrl: null, watchUrl: null },
   instagramUrl: "#",
 };
 
@@ -83,6 +73,15 @@ function selectValue(value: string | { key?: string; value?: string } | null | u
 export function mapImage(image: CosmicImage | null | undefined, alt: string): MediaImage | null {
   const url = image?.imgix_url || image?.url;
   return url ? { url, alt } : null;
+}
+
+/**
+ * Turns a YouTube embed link ("youtube.com/embed/<id>", or the youtube-nocookie.com version)
+ * into the normal "watch?v=<id>" link. Anything else (e.g. Vimeo) gives null.
+ */
+export function youtubeWatchUrl(embedUrl: string): string | null {
+  const id = embedUrl.match(/youtube(?:-nocookie)?\.com\/embed\/([\w-]+)/)?.[1];
+  return id ? `https://www.youtube.com/watch?v=${id}` : null;
 }
 
 const shapes: Photo["shape"][] = ["tall", "square", "wide"];
@@ -138,13 +137,12 @@ export function mapAlbum(object: CosmicAlbum): Album {
 /** Fills in any blank media-page field with the default. Pass null when there's no media-page object. */
 export function mapMediaPage(object: CosmicMediaPage | null | undefined): MediaPageContent {
   const metadata = object?.metadata ?? {};
+  const embedUrl = text(metadata.video_embed_url);
 
   return {
-    heroImage: mapImage(metadata.hero_image, text(metadata.hero_image_alt) ?? ""),
     video: {
-      embedUrl: text(metadata.video_embed_url),
-      title: text(metadata.video_title) ?? defaultMediaPage.video.title,
-      description: text(metadata.video_description) ?? defaultMediaPage.video.description,
+      embedUrl,
+      watchUrl: embedUrl ? youtubeWatchUrl(embedUrl) : null,
     },
     instagramUrl: text(metadata.instagram_url) ?? defaultMediaPage.instagramUrl,
   };

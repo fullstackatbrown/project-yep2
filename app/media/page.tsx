@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { accentButton, outlineButton, primaryButton } from "../layout/shared/buttons";
 import GalleryContent from "./GalleryContent";
@@ -14,13 +13,12 @@ export const revalidate = 60;
 
 /*
  * Media & Gallery page. Sections, top to bottom:
- *   1. Hero            heading, buttons, and a photo (heroImage)
- *   2. Featured video  (featuredVideo)
- *   3. Albums + "Now viewing" photo grid    -> GalleryContent.tsx (the interactive part)
- *   4. Call to action  Join Today / Follow on Instagram
+ *   1. Hero            heading, buttons, and the featured YouTube video
+ *   2. Albums + "Now viewing" photo grid    -> GalleryContent.tsx (the interactive part)
+ *   3. Call to action  Join Today / Follow on Instagram
  *
  * All content comes from Cosmic (see media-data.ts, and app/media/README.md for the fields):
- *   - "media-page" object:   hero photo, featured video, Instagram link
+ *   - "media-page" object:   hero video, Instagram link
  *   - "media-albums" objects: the albums and their photos
  * Anything not filled in on Cosmic falls back to a placeholder.
  */
@@ -31,7 +29,7 @@ const container = "mx-auto max-w-7xl px-4 md:px-12";
 export default async function Page() {
   // Both requests run at the same time
   const [albums, mediaPage] = await Promise.all([getAlbums(), getMediaPage()]);
-  const { heroImage, video, instagramUrl } = mediaPage;
+  const { video, instagramUrl } = mediaPage;
 
   return (
     <div className="bg-white text-yep-ink">
@@ -51,67 +49,40 @@ export default async function Page() {
               <Link href="#albums" className={`${accentButton} text-center`}>
                 Browse Albums
               </Link>
-              <Link href="#featured-video" className={`${outlineButton} text-center`}>
-                Watch the Recap
-              </Link>
+              {/* Opens the video on YouTube; hidden when there's no YouTube video to link to */}
+              {video.watchUrl && (
+                <a href={video.watchUrl} target="_blank" rel="noopener noreferrer" className={`${outlineButton} text-center`}>
+                  Watch the Recap
+                </a>
+              )}
             </div>
           </div>
 
-          {/* Slightly tilted photo (rotate-1) with the round "YEP!" sticker pinned to its bottom-left corner.
-              The tilt is turned off for people who reduce motion in their OS settings. */}
-          <div className="relative mx-auto w-full max-w-md md:max-w-none">
-            <div className="relative aspect-21/20 w-full rotate-1 overflow-hidden rounded-xl bg-neutral-200 shadow-xl motion-reduce:rotate-0">
-              {heroImage ? (
-                <Image src={heroImage.url} alt={heroImage.alt} fill priority sizes="(min-width: 768px) 40vw, 100vw" className="object-cover" />
+          {/* Featured video (16:9) */}
+          <div className="mx-auto w-full max-w-md md:max-w-none">
+            <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-neutral-200 shadow-xl">
+              {video.embedUrl ? (
+                <iframe
+                  src={video.embedUrl}
+                  title="YEP program recap video"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="absolute inset-0 h-full w-full"
+                />
               ) : (
                 <span className="absolute inset-0 flex items-center justify-center text-sm text-neutral-500">
-                  Image
+                  Video coming soon
                 </span>
               )}
             </div>
-            {/* Decorative, so hidden from screen readers; hidden on phones where it would crowd the photo */}
-            <span
-              aria-hidden="true"
-              className="absolute -bottom-6 -left-6 hidden h-20 w-20 -rotate-12 items-center justify-center rounded-full border-2 border-yep-navy bg-yep-dark-yellow text-xl font-black text-yep-navy md:flex"
-            >
-              YEP!
-            </span>
           </div>
         </div>
       </section>
 
-      {/* 2. Featured video. id="featured-video" is the target of the hero's "Watch the Recap" button */}
-      <section id="featured-video" aria-labelledby="featured-video-heading" className="scroll-mt-24 bg-yep-cream py-14 md:py-20">
-        <div className={`grid items-center gap-10 md:grid-cols-2 md:gap-16 ${container}`}>
-          <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-neutral-200">
-            {video.embedUrl ? (
-              <iframe
-                src={video.embedUrl}
-                title={video.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                className="absolute inset-0 h-full w-full"
-              />
-            ) : (
-              <span className="absolute inset-0 flex items-center justify-center text-sm text-neutral-500">
-                Video coming soon
-              </span>
-            )}
-          </div>
-          <div>
-            <p className="text-lg">Featured Video</p>
-            <h2 id="featured-video-heading" className="mt-3 text-2xl md:text-3xl">
-              {video.title}
-            </h2>
-            <p className="mt-6 max-w-prose leading-relaxed">{video.description}</p>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Albums + photo grid */}
+      {/* 2. Albums + photo grid */}
       <GalleryContent albums={albums} categories={categories} />
 
-      {/* 4. Call to action */}
+      {/* 3. Call to action */}
       <section aria-labelledby="media-cta-heading" className="py-12 md:py-24">
         <div className={container}>
           <div className="flex flex-col gap-6 rounded-3xl bg-yep-dark-yellow px-5 py-8 sm:px-6 sm:py-10 md:flex-row md:items-center md:justify-between md:px-12">
